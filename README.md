@@ -6,11 +6,12 @@ waveform of an LED lamp, a dimmer, or a display backlight: PWM frequency,
 duty cycle, ripple, steps in a fade.
 
 - Four fixed channels, all live at once, each with a different gain (1 kΩ,
-  10 kΩ, 100 kΩ, 1 MΩ). No switches: clip onto whichever channels you need.
+  10 kΩ, 100 kΩ, 1 MΩ). No range switches: clip onto whichever channels you need.
   A 4-channel scope sees all of them; a 2-channel scope picks any two.
 - The four sensors sit in a tight cluster (about 10 × 23 mm), so they all see
   the same light.
-- Battery powered (9 V), so there is no mains hum in the measurement.
+- Battery powered (9 V), so there is no mains hum in the measurement, with a
+  power toggle on the end wall.
 - Scope probes hook onto test-point loops in a row on the front side wall
   (GND, CH1–CH4, GND), so probes and cables stay out of the light path and
   every probe has a short ground lead; no BNC cables needed.
@@ -66,6 +67,7 @@ You need these plus a soldering iron, some solder and a 3D printer.
 | 4 | Test point, red (CH1–CH4) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
 | 2 | Test point, black (GND) | Keystone 5011 | [36-5011-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5011/255333) | $0.28 |
 | 1 | 9 V alkaline battery (6LF22) | Panasonic 6LF22XWA/B (or Energizer EN22) | 11-6LF22XWA/B-ND ([EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825)) | ~$2–3 |
+| 1 | Power switch, mini toggle SPDT, 1/4-40 threaded bushing, solder lugs, nut included | E-Switch 100SP1T1B1M1QEH | [DigiKey page](https://www.digikey.com/en/products/detail/e-switch/100SP1T1B1M1QEH/378819) | ~$2.63 |
 | 1 | 9 V battery snap | Keystone 233 | [36-233-ND](https://www.digikey.com/en/products/detail/keystone-electronics/233/68726) | $0.69 |
 | 1 | Resistor 100 Ω, ¼ W 1 % | Yageo MFR-25FBF52-100R | 100XBK-ND | $0.10 |
 | 1 | Resistor 1 kΩ, ¼ W 1 % | Yageo MFR-25FBF52-1K (or TE LR1F1K0) | 1.00KXBK-ND (A105951CT-ND) | $0.10 |
@@ -130,6 +132,7 @@ them).
 ## Enclosure
 
 ![Exploded view](enclosure/renders/overview.png)
+![Left end: power switch](enclosure/renders/showcase-left.png)
 ![Front wall: contacts with range, bandwidth and full-scale light](enclosure/renders/showcase-front.png)
 
 About 90 × 69 × 31 mm overall (plus the tripod pad).
@@ -173,13 +176,16 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
 1. Print the parts. Press the 1/4"-20 nut into its pocket from the top of the box.
 2. Solder the board as in the wiring picture. Leave about 5 cm wires for the
    four test points and the battery snap.
-3. Push the six test points into the front wall from outside (red at
+3. Fit the power switch through the left end wall (lever outside, flats of the
+   lugs vertical) and tighten its nut on the outside. Battery red goes to the
+   bottom lug, the centre lug to the board; lever up is on.
+4. Push the six test points into the front wall from outside (red at
    CH1–CH4, black at the two GNDs) and solder their wires to the board.
-4. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
+5. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
    the four sensor windows.
-5. Clip the battery in and push it up through the floor opening between the four standoffs
+6. Clip the battery in and push it up through the floor opening between the four standoffs
    (their lips stop it short of the board), then slide the battery door shut.
-6. Screw the lid onto the box (M3 × 8 countersunk, four corners). Slide the
+7. Screw the lid onto the box (M3 × 8 countersunk, four corners). Slide the
    sensor door on.
 
 ## Using it
@@ -188,7 +194,7 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
    loop. One ground clip is enough electrically (all probe grounds join inside
    the scope); a short ground on each probe keeps fast edges clean on CH1.
    Use 10× probes and DC coupling.
-2. With the sensor door closed, note the dark baseline (should be near 0 V).
+2. Flip the power switch up (on). With the sensor door closed, note the dark baseline (should be near 0 V).
 3. Slide the door off and point the sensors at the light. Watch the
    channels that are neither flat at the bottom nor clipped at the top
    (~9 V): bright lamps usually suit CH1/CH2, dim or deep-dimmed ones CH3/CH4.

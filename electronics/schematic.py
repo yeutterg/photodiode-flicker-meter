@@ -30,20 +30,21 @@ with schemdraw.Drawing(show=False) as d:
     d.add(elm.Battery().endpoints((0, GND), (0, TOP - 1.5)).label("B1  9 V", loc="bottom", ofst=0.3))
     d.add(elm.Label().at((0.35, TOP - 1.7)).label("+", fontsize=12))
     d.add(elm.Line().endpoints((0, TOP - 1.5), (0, TOP)))
-    d.add(elm.Resistor().endpoints((0, TOP), (3, TOP)).label("R1 100 Ω"))
-    d.add(elm.Dot().at((3, TOP)).label("+9V", loc="top"))
-    d.add(elm.Capacitor(polar=True).endpoints((4, TOP), (4, GND)).label("C1\n10 µF", loc="bottom"))
-    d.add(elm.Capacitor().endpoints((5.6, TOP), (5.6, GND)).label("C2\n100 nF", loc="bottom"))
-    xs = [8.0 + 4.0 * i for i in range(len(CHANNELS))]
+    d.add(elm.Switch().endpoints((0, TOP), (2.2, TOP)).label("SW1\npower", loc="top"))
+    d.add(elm.Resistor().endpoints((2.2, TOP), (5, TOP)).label("R1 100 Ω"))
+    d.add(elm.Dot().at((5, TOP)).label("+9V", loc="top"))
+    d.add(elm.Capacitor(polar=True).endpoints((6, TOP), (6, GND)).label("C1\n10 µF", loc="bottom"))
+    d.add(elm.Capacitor().endpoints((7.6, TOP), (7.6, GND)).label("C2\n100 nF", loc="bottom"))
+    xs = [10.0 + 4.0 * i for i in range(len(CHANNELS))]
     for x, ch in zip(xs, CHANNELS):
         channel(d, x, *ch)
-    d.add(elm.Line().endpoints((3, TOP), (xs[-1], TOP)))
+    d.add(elm.Line().endpoints((5, TOP), (xs[-1], TOP)))
     d.add(elm.Line().endpoints((0, GND), (xs[-1] + 2.5, GND)))
     d.add(elm.Ground().at((0, GND)))
     d.add(elm.Dot(open=True).at((xs[-1] + 2.5, GND)).label("TP5, TP6\nGND", loc="right"))
     d.add(elm.Label().at((0, GND - 1.6)).label(
         "Four identical channels, all live at once; only the load resistor differs. Each output = that sensor's photocurrent × its resistor.\n"
-        "Photodiodes are reverse-biased (cathode to +9 V). TP1-TP4: red test points (probe tips). TP5, TP6: black test points (probe grounds).\n"
+        "Photodiodes are reverse-biased (cathode to +9 V). TP1-TP4: red test points (probe tips). TP5, TP6: black test points (probe grounds). SW1: power toggle on the end wall.\n"
         "Every probe ground is tied together inside the scope, so one GND clip is enough; a second, nearby one keeps leads short.",
         loc="right", fontsize=9, halign="left"))
     d.save(str(HERE / "schematic.svg"), transparent=False)
