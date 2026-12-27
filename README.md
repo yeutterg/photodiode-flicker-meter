@@ -37,10 +37,10 @@ not a lux meter).
 
 | Channel | R_load | Bandwidth with a 10× probe (~15 pF) | Use |
 |---|---|---|---|
-| CH1 | 1 kΩ | > 1 MHz (diode-limited) | Bright light, fast edges |
+| CH1 | 1 kΩ | ~3 MHz (diode-limited) | Bright light, fast edges |
 | CH2 | 10 kΩ | ~400 kHz | Bright to medium light |
-| CH3 | 100 kΩ | ~60 kHz | Medium to dim light |
-| CH4 | 1 MΩ | ~6 kHz | Very dim light, slow ripple |
+| CH3 | 100 kΩ | ~40 kHz | Medium to dim light |
+| CH4 | 1 MΩ | ~4 kHz | Very dim light, slow ripple |
 
 Bandwidth is about 1 / (2π · R_load · C), where C is the photodiode
 capacitance (about 25 pF at 9 V) plus the probe's. A higher resistor gives
@@ -176,8 +176,9 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
 ## Assembly
 
 1. Print the parts. Press the 1/4"-20 nut into its pocket from the top of the box.
-2. Solder the board as in the wiring picture. Leave about 5 cm wires for the
-   four test points and the battery snap.
+2. Solder the board as in the wiring picture. Leave about 6 cm wires for the
+   six test points, the power switch and the battery snap, so the lid can
+   open with everything connected.
 3. Screw the power switch to the inside of the left end wall, slider through
    the slot, with two M2 × 6 screws from outside and M2 nuts inside. Centre lug
    to the board; battery red to the outer lug that connects to the centre with

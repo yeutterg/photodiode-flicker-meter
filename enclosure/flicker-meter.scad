@@ -5,16 +5,19 @@
 // small windows; a removable slide door covers them (closed = dark
 // reference). Six Keystone 5010/5011 test points snap into the front side
 // wall (GND CH1 CH2 CH3 CH4 GND), so probes leave from the side and the
-// sensor face stays clear. Short wires run from their legs to the board. The 9 V battery lies in
-// the bottom of the box behind a removable slide door in the floor. A
-// captive 1/4"-20 nut in one end wall takes a camera tripod.
+// sensor face stays clear. Short wires run from their legs to the board. The
+// 9 V battery lies flat at the right end, under the board, held by four lipped
+// standoffs, behind a slide door in the floor. An EG1201A slide switch on the
+// left end wall turns it on. A captive 1/4"-20 nut in the right end wall takes
+// a camera tripod.
 //
 //   part = "box" | "lid" | "sensor_door" | "battery_door" | "labels" | "box_labels" |
-//          "lid_preview" | "assembled" | "all"
+//          "lid_preview" | "assembled" | "showcase" | "all"
 //
 // Print box, lid and doors in black (stray light matters). The labels are
-// raised 0.6 mm on the lid: swap to white filament at that layer, or export
-// part="labels" as a second body for a multi-material printer.
+// raised 0.6 mm: on the lid, swap to white filament at that layer, or export
+// part="labels" as a second body; the front- and end-wall labels
+// (part="box_labels") are vertical, so print them as a second body or paint them.
 // Measure your board; every dimension is a named parameter.
 
 part = "all";
@@ -317,9 +320,9 @@ module box_labels() {
         wlabel(n, x, tp_z + 4.6, n == "GND" ? 2.2 : 2.5, font_bold);
         c = i - 1;
         if (c >= 0 && c < 4) {
-            wlabel(ranges[c][0], x, tp_z - 4.2, 2.0, font_bold);
-            wlabel(ranges[c][1], x, tp_z - 6.8, 1.7, font_reg);
-            wlabel(ranges[c][2], x, tp_z - 9.2, 1.7, font_reg);
+            wlabel(ranges[c][0], x, tp_z - 5.0, 2.0, font_bold);
+            wlabel(ranges[c][1], x, tp_z - 7.5, 1.7, font_reg);
+            wlabel(ranges[c][2], x, tp_z - 9.8, 1.7, font_reg);
         }
     }
     // power switch, left end wall: OFF toward the front, ON toward the back
@@ -327,7 +330,7 @@ module box_labels() {
         linear_extrude(label_h) text(["ON", "OFF"][k], size = 2.4, font = font_bold, halign = "center", valign = "center");
     // legend at the right end of the row
     lx = tp_x[5] + tp_pitch * 0.75;
-    for (k = [0 : 2]) translate([lx, 0.01, tp_z - 4.2 - [0, 2.6, 5.0][k]]) rotate([90, 0, 0]) linear_extrude(label_h)
+    for (k = [0 : 2]) translate([lx, 0.01, tp_z - 5.0 - [0, 2.5, 4.8][k]]) rotate([90, 0, 0]) linear_extrude(label_h)
         text(["range", "bandwidth", "full scale"][k], size = 1.5, font = font_reg, halign = "left", valign = "center");
 }
 
