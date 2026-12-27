@@ -56,6 +56,7 @@ You need these plus a soldering iron, some solder and a 3D printer.
 | 3 | SPDT slide switch, 2.5 mm pins (1 spare) | E-Switch EG1218 | [EG1903-ND](https://www.digikey.com/en/products/detail/e-switch/EG1218/101726) | ~$0.70 |
 | 2 | Test point, red (CH1, CH2) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
 | 2 | Test point, black (GND) | Keystone 5011 | [36-5011-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5011/255333) | $0.28 |
+| 1 | 9 V alkaline battery | Energizer EN22 | [EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825) | $2.58 |
 | 1 | 9 V battery snap | Keystone 233 | [36-233-ND](https://www.digikey.com/en/products/detail/keystone-electronics/233/68726) | $0.69 |
 | 1 | Resistor 100 Ω, ¼ W 1 % | Yageo MFR-25FBF52-100R | 100XBK-ND | $0.10 |
 | 1 | Resistor 1 kΩ, ¼ W 1 % | Yageo MFR-25FBF52-1K (or TE LR1F1K0) | 1.00KXBK-ND (A105951CT-ND) | $0.10 |
@@ -71,13 +72,16 @@ Resistors, capacitors, battery and board are common: use what you have. Any
 
 ### Amazon or a hardware store
 
-- 9 V battery
 - 1/4"-20 hex nut (tripod mount)
 - 6 × M3 × 8 mm pan-head screws (4 for the lid, 2 to hang the board), ideally
   self-tapping for plastic
 - 22 AWG solid hookup wire in a few colours
 - Optional: copper foil tape with conductive adhesive, to line the box as a
-  shield (connect it to GND)
+  shield (connect it to GND). Usually unnecessary: the meter runs on a battery
+  and only the 1 MΩ range has a high-impedance node. Add it only if, with the
+  sensor door closed on the 1M range, you see 50/60 Hz or switching-supply
+  hash on the scope. DigiKey sells 3M 1181, but at around $50 a roll; a
+  generic roll from Amazon is a fraction of that.
 - Black PLA for the enclosure, a little white PLA for the labels
 
 ## Wiring on the perfboard
