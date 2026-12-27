@@ -16,7 +16,7 @@ duty cycle, ripple, steps in a fade.
 - 3D-printed enclosure with a slide-off sensor cover (closed = dark
   reference), a battery behind a removable door, and a 1/4"-20 tripod mount.
 
-![Assembled](enclosure/renders/assembled.png)
+![In use: sensor door open, test points fitted](enclosure/renders/showcase.png)
 
 ## How it works
 
@@ -129,6 +129,11 @@ them).
 ## Enclosure
 
 ![Exploded view](enclosure/renders/overview.png)
+![Close-up of the sensor windows](enclosure/renders/showcase-closeup.png)
+
+About 90 × 69 × 31 mm overall (plus the tripod pad).
+`enclosure/clearance_check.scad` checks that the battery clears the board's
+solder tails (2 mm with the defaults).
 
 `enclosure/flicker-meter.scad` (OpenSCAD) is fully parametric; the STLs in
 `enclosure/stl/` are exported from it with the defaults. Rounded corners and
@@ -144,11 +149,11 @@ the SCAD file.
 
 | Part | File | Notes |
 |---|---|---|
-| Box | `stl/box.stl` | Floor has the battery door slot; tripod nut drops into a pocket in the end wall |
+| Box | `stl/box.stl` | The battery lies flat at one end, clear of the sensors, located by four lipped corner standoffs; tripod nut drops into a pocket in the end wall |
 | Lid | `stl/lid.stl` | Print upside down (top face on the bed); standoffs and test-point bosses face up |
 | Labels | `stl/labels.stl` | Raised 0.6 mm text; print in white with a filament change or as a second body |
 | Sensor door | `stl/sensor_door.stl` | Slides along rails over the four sensor windows; slide it off to measure |
-| Battery door | `stl/battery_door.stl` | Slides out of the floor sideways to swap the battery |
+| Battery door | `stl/battery_door.stl` | Slides out of the floor toward the front to swap the battery |
 
 Print in black PLA, 0.2 mm layers, 3 walls, 20 % infill. No supports should be
 needed except possibly under the tripod nut pocket.
@@ -169,7 +174,8 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
    at the two GNDs) and solder their wires.
 4. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
    the four sensor windows.
-5. Clip the battery in, lay it in the floor bay and slide the battery door shut.
+5. Clip the battery in and push it up through the floor opening between the four standoffs
+   (their lips stop it short of the board), then slide the battery door shut.
 6. Screw the lid onto the box (M3 × 8 countersunk, four corners). Slide the
    sensor door on.
 

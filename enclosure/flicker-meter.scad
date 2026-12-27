@@ -68,16 +68,18 @@ cap_relief = 1.6;
 win = [4.4, 4.4];
 
 // ------------------------------------------------------------ shell
-wall = 2.4;
-floor_t = 2.4;
-lid_t = 2.4;
+wall = 2.0;
+floor_t = 2.0;
+lid_t = 2.0;
 corner_r = 5.0;                    // outer corner radius
 chamfer = 1.2;                     // soft chamfer on the box bottom and lid top edges
-margin = [5.0, 7.0];               // board to inner wall (x, y); y leaves room for the test points
+margin = [2.5, 7.0];               // board to inner wall (x, y); y leaves room for the test points
 board_gap = 3.2;                   // lid underside to board top: keeps the photodiodes close to their windows
-batt = [48.5, 26.5, 17.5];         // 9 V battery lying flat
+batt = [26.5, 48.5, 17.5];         // 9 V battery lying flat, long side along y
+tails = 2.2;                       // trimmed solder tails under the board
+batt_lip = 1.0;                    // lips on the battery standoffs that stop it rising
 inner = [board[0] + 2 * margin[0], board[1] + 2 * margin[1],
-         board_gap + board[2] + 3.0 /* solder tails */ + batt[2] + 1.5];
+         board_gap + board[2] + tails + 0.8 /* air */ + batt_lip + 0.3 + batt[2]];
 outer = [inner[0] + 2 * wall, inner[1] + 2 * wall, inner[2] + floor_t];
 post = 6.5;                        // corner posts, M3 self-tap holes for the lid
 post_xy = [for (x = [wall + post / 2, outer[0] - wall - post / 2], y = [wall + post / 2, outer[1] - wall - post / 2]) [x, y]];
@@ -86,14 +88,14 @@ function L(p) = [B0[0] + p[0], B0[1] + p[1]];
 
 // Lid screws: M3 countersunk (flat head), sits flush.
 csk_d = 6.0;
-csk_depth = 1.6;
+csk_depth = 1.4;
 
 // Doors
 door_t = 1.2;
 lip = 1.6;                         // how far each rail overlaps the door
 over_t = 0.8;                      // thickness of the overhang that holds a door down
 clr = 0.3;
-rail_w = 2.4;
+rail_w = 2.0;
 
 // Tripod: captive 1/4"-20 hex nut in a pad on the +x end wall.
 pad = [28, 8];                     // width (y), depth (x)
@@ -120,8 +122,25 @@ module soft_box(s, r, cb = 0, ct = 0) {
 }
 
 // ------------------------------------------------------------ box
-batt_open = [batt[0] + 1.5, batt[1] + 1.5];
-batt_at = [wall + 6, (outer[1] - batt_open[1]) / 2];
+// The battery lies flat at the +x end of the box, clear of the sensor cluster,
+// and loads from below through a door that slides out of the floor toward -y.
+// Four corner standoffs locate it; their small inward lips stop it rising
+// toward the board.
+batt_open = [batt[0] + 1.2, batt[1] + 1.2];
+batt_at = [outer[0] - wall - 1.8 - batt_open[0], (outer[1] - batt_open[1]) / 2];
+batt_post = [7, 1.6];              // standoff leg length, thickness
+batt_post_h = floor_t + batt[2] + 0.3;
+
+module batt_standoff() {
+    // L-shaped corner standoff with a 45-degree lip over the battery corner
+    l = batt_post[0]; t = batt_post[1];
+    cube([l, t, batt_post_h + batt_lip]);
+    cube([t, l, batt_post_h + batt_lip]);
+    for (r = [[0, 0], [1, 0]]) hull() {
+        translate([0, 0, batt_post_h - batt_lip]) cube([r[0] ? t : l, r[0] ? l : t, 0.01]);
+        translate([0, 0, batt_post_h]) cube([r[0] ? t + batt_lip : l, r[0] ? l : t + batt_lip, batt_lip]);
+    }
+}
 
 module box() {
     difference() {
@@ -136,24 +155,22 @@ module box() {
                 translate([q[0] - post / 2, q[1] - post / 2, 0]) cube([post, post, outer[2]]);
                 translate([q[0] < outer[0] / 2 ? wall : q[0], q[1] < outer[1] / 2 ? wall : q[1], 0]) cube([post / 2, post / 2, outer[2]]);
             }
-            // low walls that keep the battery over its door
-            translate([batt_at[0] - 1.6, batt_at[1] - 1.6, 0]) difference() {
-                rrect([batt_open[0] + 3.2, batt_open[1] + 3.2, floor_t + 5], 1.6);
-                translate([1.6, 1.6, -1]) cube([batt_open[0], batt_open[1], 10]);
-                translate([batt_open[0], 1.6 + 4, floor_t]) cube([4, 8, 10]);   // snap-lead notch
-            }
+            // battery standoffs at the four corners of the bay
+            for (c = [[0, 0, 0], [1, 0, 90], [1, 1, 180], [0, 1, 270]])
+                translate([batt_at[0] + c[0] * batt_open[0], batt_at[1] + c[1] * batt_open[1], 0])
+                    rotate([0, 0, c[2]]) translate([-batt_post[1], -batt_post[1], 0]) batt_standoff();
             // tripod pad, blended into the end wall
-            translate([outer[0] - corner_r, (outer[1] - pad[0]) / 2, 0])
+            translate([outer[0] - wall, (outer[1] - pad[0]) / 2, 0])
                 hull() {
-                    translate([0, 0, chamfer]) rrect([corner_r, pad[0], outer[2] - chamfer], 3);
-                    translate([0, 3, chamfer + 2]) rrect([corner_r + pad[1], pad[0] - 6, outer[2] - 2 * chamfer - 6], 3);
+                    translate([0, 0, chamfer]) cube([wall, pad[0], outer[2] - chamfer]);
+                    translate([0, 3, chamfer + 2]) rrect([wall + pad[1], pad[0] - 6, outer[2] - 2 * chamfer - 6], 3);
                 }
         }
         for (q = post_xy) translate([q[0], q[1], outer[2] - 12]) cylinder(d = 2.6, h = 13);
         // battery door: opening through the floor plus a groove in the floor's
-        // underside, open at the -x end so the door slides out sideways
+        // underside, open at the -y edge so the door slides out
         translate([batt_at[0], batt_at[1], -1]) cube([batt_open[0], batt_open[1], floor_t + 2]);
-        translate([-1, batt_at[1] - lip, -0.01]) cube([batt_at[0] + 1 + batt_open[0] + lip, batt_open[1] + 2 * lip, door_t + clr]);
+        translate([batt_at[0] - lip, -1, -0.01]) cube([batt_open[0] + 2 * lip, batt_at[1] + 1 + batt_open[1] + lip, door_t + clr]);
         // tripod: screw hole from the pad face, nut pocket, drop-in slot from above
         cy = outer[1] / 2; cz = outer[2] / 2; face = outer[0] + pad[1];
         translate([face + 1, cy, cz]) rotate([0, -90, 0]) cylinder(d = screw_d, h = pad[1] + wall + 2);
@@ -168,16 +185,16 @@ module box() {
 // tongue that fills the floor opening (so the bottom is flat), finger grip
 // ridges at the open end and "9V" engraved on the outside.
 module battery_door() {
-    len = batt_at[0] + batt_open[0] + lip - 0.3;
-    wid = batt_open[1] + 2 * lip - 2 * clr;
+    len = batt_at[1] + batt_open[1] + lip - 0.3;     // along y
+    wid = batt_open[0] + 2 * lip - 2 * clr;          // along x
     difference() {
         union() {
-            cube([len, wid, door_t]);
-            translate([batt_at[0] + clr, lip, door_t - 0.01]) cube([batt_open[0] - 2 * clr, batt_open[1] - 2 * clr, floor_t - door_t - clr]);
+            cube([wid, len, door_t]);
+            translate([lip, batt_at[1] + clr, door_t - 0.01]) cube([batt_open[0] - 2 * clr, batt_open[1] - 2 * clr, floor_t - door_t - clr]);
         }
-        translate([batt_at[0] + batt_open[0] / 2, wid / 2, -0.01]) mirror([1, 0, 0]) linear_extrude(engrave)
-            text("9V", size = 7, font = font_bold, halign = "center", valign = "center");
-        for (i = [0 : 3]) translate([1.6 + i * 1.6, 2.5, -0.01]) cube([0.7, wid - 5, 0.5]);
+        translate([wid / 2, batt_at[1] + batt_open[1] / 2, -0.01]) mirror([1, 0, 0]) linear_extrude(engrave)
+            rotate([0, 0, 90]) text("9V", size = 8, font = font_bold, halign = "center", valign = "center");
+        for (i = [0 : 3]) translate([2.5, 1.6 + i * 1.6, -0.01]) cube([wid - 5, 0.7, 0.5]);
     }
 }
 
@@ -256,21 +273,64 @@ module label(txt, p, size, f = font_bold, ha = "center", va = "center", sp = 1.0
         text(txt, size = size, font = f, halign = ha, valign = va, spacing = sp);
 }
 
-ranges = ["1k", "10k", "100k", "1M"];
+// Per channel: load, -3 dB bandwidth ("speed", photodiode ~25 pF plus a 10x
+// probe ~15 pF), and the illuminance that drives the output to ~8 V full
+// scale ("depth", BPW34 ~60 uA/klx of white LED light; approximate).
+ranges = [["1k", "3 MHz", "130 klx"], ["10k", "400 kHz", "13 klx"],
+          ["100k", "40 kHz", "1.3 klx"], ["1M", "4 kHz", "130 lx"]];
+
+// 2D text scaled to an exact width.
+module wtext(txt, w, f) { resize([w, 0], auto = [true, true]) text(txt, font = f, size = 5, halign = "right", valign = "baseline"); }
+
 module labels() {
-    // test points: channel name nearest the loop, its range beyond
+    // test points: channel name nearest the loop, then range, speed and depth
     for (t = tps) {
         top = t[1] > board[1] / 2;
         q = L([t[0], t[1]]);
         d = top ? -1 : 1;
         i = t[2] == "CH1" ? 0 : t[2] == "CH2" ? 1 : t[2] == "CH3" ? 2 : t[2] == "CH4" ? 3 : -1;
-        label(t[2], [q[0], q[1] + d * 3.9], t[2] == "GND" ? 2.3 : 2.6);
-        if (i >= 0) label(ranges[i], [q[0], q[1] + d * 7.0], 2.0, font_reg);
+        label(t[2], [q[0], q[1] + d * 3.6], t[2] == "GND" ? 2.2 : 2.4);
+        if (i >= 0) {
+            label(ranges[i][0], [q[0], q[1] + d * 6.3], 1.8, font_bold);
+            label(ranges[i][1], [q[0], q[1] + d * 8.6], 1.6, font_reg);
+            label(ranges[i][2], [q[0], q[1] + d * 10.8], 1.6, font_reg);
+        }
     }
-    // name plate
-    tx = outer[0] - 7.0;
-    label("BPW34", [tx, outer[1] / 2 + 2.4], 5.6, font_bold, "right");
-    label("FLICKER METER", [tx, outer[1] / 2 - 3.4], 2.1, font_reg, "right", sp = 1.2);
+    // name plate: both lines exactly the same width, right-aligned
+    tx = outer[0] - 6.0;
+    tw = 24;
+    translate([tx, outer[1] / 2 + 1.2, lid_t]) linear_extrude(label_h) wtext("BPW34", tw, font_bold);
+    translate([tx, outer[1] / 2 - 3.2, lid_t]) linear_extrude(label_h) wtext("FLICKER METER", tw, font_reg);
+    // legend for the per-channel figures
+    label("bandwidth", [tx, outer[1] / 2 - 8.6], 1.5, font_reg, "right");
+    label("full-scale light", [tx, outer[1] / 2 - 10.8], 1.5, font_reg, "right");
+}
+
+// ------------------------------------------------------------ showcase
+// Assembled, sensor door slid back, with the board, photodiodes and
+// test-point loops modelled so you can see how it looks in use.
+module tp_loop(c) {
+    color(c) cylinder(d = 3.2, h = 2.4);
+    color("#c8c8c8") {
+        for (x = [-1.4, 1.4]) translate([x, 0, 2.0]) cylinder(d = 0.8, h = 2.6);
+        translate([0, 0, 5.6]) rotate([90, 0, 0]) rotate_extrude($fn = 32) translate([1.4, 0]) circle(d = 0.8, $fn = 12);
+    }
+}
+module bpw34() {
+    color("#1a1a1a") translate([-2.7, -2.15, 0]) cube([5.4, 4.3, 3.0]);
+    color("#4b5d9a") translate([-1.5, -1.5, 2.99]) cube([3.0, 3.0, 0.05]);
+}
+module showcase() {
+    lz = outer[2];
+    color("#262626") box();
+    translate([0, 0, lz]) { color("#262626") lid(); color("#f2f2f2") labels(); }
+    // board and sensors under the lid
+    translate([B0[0], B0[1], lz - board_gap - board[2]]) color("#2f6f3e") cube(board);
+    for (q = sensors) translate([L(q)[0], L(q)[1], lz - board_gap]) bpw34();
+    // test points
+    for (t = tps) translate([L(t)[0], L(t)[1], lz + lid_t]) tp_loop(t[2] == "GND" ? "#111" : "#c62828");
+    // sensor door slid back toward the -x edge
+    color("#333") translate([-sensor_open[0] - 6, sensor_at[1] - lip, lz + lid_t]) sensor_door();
 }
 
 // ------------------------------------------------------------ layout
@@ -280,6 +340,7 @@ else if (part == "sensor_door") sensor_door();
 else if (part == "battery_door") battery_door();
 else if (part == "labels") labels();
 else if (part == "lid_preview") { color("#2b2b2b") lid(); color("white") labels(); }
+else if (part == "showcase") showcase();
 else if (part == "assembled") {
     color("#2b2b2b") box();
     translate([0, 0, outer[2]]) { color("#2b2b2b") lid(); color("white") labels(); }
@@ -288,6 +349,6 @@ else if (part == "assembled") {
 else {
     color("#2b2b2b") box();
     translate([0, outer[1] + 14, 2]) { color("#2b2b2b") lid(); color("white") labels(); }
-    translate([0, -34, 0]) color("#3a3a3a") battery_door();
-    translate([0, -50, 0]) color("#3a3a3a") sensor_door();
+    translate([outer[0] + 12, 0, 0]) color("#3a3a3a") battery_door();
+    translate([0, -22, 0]) color("#3a3a3a") sensor_door();
 }
