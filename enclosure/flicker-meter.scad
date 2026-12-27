@@ -1,21 +1,21 @@
-// Two-channel photodiode flicker meter: enclosure (OpenSCAD 2021+).
+// Four-channel photodiode flicker meter: enclosure (OpenSCAD 2021+).
 //
 // The Adafruit Perma-Proto half board hangs under the lid, parts side up, on
-// two standoffs. Both BPW34 photodiodes sit on the board under two small
-// windows; a removable slide door covers them (closed = dark reference).
-// The two E-Switch EG1218 range switches rise into windows in the lid so the
-// sliders stand proud of the top. The four Keystone 5010/5011 test points
-// snap into the lid itself, just past the board edge; short wires run from
-// their legs to the board. The 9 V battery lies in the bottom of the box
-// behind a removable slide door in the floor. A captive 1/4"-20 nut in one
-// end wall takes a camera tripod.
+// two standoffs. Four BPW34 photodiodes sit in a tight cluster under four
+// small windows; a removable slide door covers them (closed = dark
+// reference). Six Keystone 5010/5011 test points snap into the lid itself:
+// GND, CH1, CH2 past the top edge of the board, CH3, CH4, GND past the bottom
+// edge. Short wires run from their legs to the board. The 9 V battery lies in
+// the bottom of the box behind a removable slide door in the floor. A
+// captive 1/4"-20 nut in one end wall takes a camera tripod.
 //
-//   part = "box" | "lid" | "sensor_door" | "battery_door" | "labels" | "all"
+//   part = "box" | "lid" | "sensor_door" | "battery_door" | "labels" |
+//          "lid_preview" | "all"
 //
 // Print box, lid and doors in black (stray light matters). The labels are
 // raised 0.6 mm on the lid: swap to white filament at that layer, or export
 // part="labels" as a second body for a multi-material printer.
-// Measure your board and switches; every dimension is a named parameter.
+// Measure your board; every dimension is a named parameter.
 
 part = "all";
 $fn = 48;
@@ -23,34 +23,32 @@ $fn = 48;
 // ------------------------------------------------------------ board layout
 // Perma-Proto half: 81 x 51 x 1.6 mm, mounting holes 73.7 mm apart on the
 // long centre line. Coordinates are mm from the board's lower-left corner,
-// top view, matching electronics/perfboard.py.
+// top view, matching electronics/perfboard.py (0.1" grid, rows e and f 0.3"
+// apart across the centre gap).
 board = [81.3, 50.8, 1.6];
 board_holes = [[3.8, 25.4], [77.5, 25.4]];
 P = 2.54;
 X0 = 3.5;                          // column 1
 function col_x(c) = X0 + (c - 1) * P;
-ROW_B = 36.83;                     // row b (switch pins)
-ROW_G = 19.05;                     // row g (photodiodes, lower half)
+function row_y(r) = r < 5 ? 39.37 - r * P : 21.59 - (r - 5) * P;   // 0 = row a ... 9 = row j
 
-ch1_col = 10;                      // CH1 sensor-node column
-ch2_col = 24;                      // CH2 sensor-node column
-// Each BPW34 lies across two columns (legs 5.1 mm apart): anode in the node
-// column, cathode two columns over, so its centre is one column over.
-sensor_a = [col_x(ch1_col + 1), ROW_G];
-sensor_b = [col_x(ch2_col + 1), ROW_G];
-switch_1 = [col_x(ch1_col), ROW_B];
-switch_2 = [col_x(ch2_col), ROW_B];
-tp_y = board[1] + 3.0;             // test points sit just past the board edge
-tp_ch1 = [col_x(ch1_col), tp_y];
-tp_ch2 = [col_x(ch2_col), tp_y];
-tp_gnd1 = [col_x(ch1_col) - 9, tp_y];
-tp_gnd2 = [col_x(ch2_col) + 9, tp_y];
+// Each BPW34 lies across two columns (legs 5.1 mm apart). Anodes in columns
+// 14 and 18, all four cathodes share column 16 (one strip per board half).
+//   D1 row c (CH1), D2 row e (CH2), D3 row f (CH3), D4 row h (CH4)
+col_a = 14;
+col_b = 18;
+sensors = [[col_x(col_a + 1), row_y(2)], [col_x(col_b - 1), row_y(4)],
+           [col_x(col_a + 1), row_y(5)], [col_x(col_b - 1), row_y(7)]];
+// Test points: top edge GND, CH1, CH2; bottom edge CH3, CH4, GND.
+tp_top = board[1] + 3.0;
+tp_bot = -3.0;
+tp_dx = P / 2;                     // beside the node column, clear of its resistor
+tps = [[col_x(col_a) - 10.16 + tp_dx, tp_top, "GND"], [col_x(col_a) + tp_dx, tp_top, "CH1"],
+       [col_x(col_b) + tp_dx, tp_top, "CH2"],
+       [col_x(col_a) + tp_dx, tp_bot, "CH3"], [col_x(col_b) + tp_dx, tp_bot, "CH4"],
+       [col_x(col_b) + 10.16 + tp_dx, tp_bot, "GND"]];
 
 // ------------------------------------------------------------ parts
-// E-Switch EG1218 (datasheet): body 11.6 x 4.0 x 5.4 mm, slider 2.0 x 2.0 x
-// 2.0 mm above the body, 2.5 mm travel, pins 2.5 mm apart.
-sw_body = [11.6, 4.0, 5.4];
-sw_clear = 0.3;
 // Keystone 5010/5011: snap into a 1.6 mm hole in 1.57-2.36 mm material.
 tp_hole = 1.65;
 tp_boss_t = 1.6;                   // lid thinned to this under each test point
@@ -59,14 +57,14 @@ tp_boss_t = 1.6;                   // lid thinned to this under each test point
 cap_zone = [[4, 39], [17, 50]];
 cap_relief = 1.6;
 // BPW34: 3 x 3 mm sensitive area; window a little larger.
-win = [6.5, 6.5];
+win = [4.4, 4.4];
 
 // ------------------------------------------------------------ shell
 wall = 2.4;
 floor_t = 2.4;
 lid_t = 2.4;
-margin = [5.0, 7.0];               // board to inner wall (x, y); y leaves room for test points
-board_gap = sw_body[2] + 0.2 - lid_t;  // lid underside to board top (3.2 mm): switch body top 0.2 below the lid top
+margin = [5.0, 7.0];               // board to inner wall (x, y); y leaves room for the test points
+board_gap = 3.2;                   // lid underside to board top: keeps the photodiodes close to their windows
 batt = [48.5, 26.5, 17.5];         // 9 V battery lying flat
 inner = [board[0] + 2 * margin[0], board[1] + 2 * margin[1],
          board_gap + board[2] + 3.0 /* solder tails */ + batt[2] + 1.5];
@@ -147,8 +145,10 @@ module battery_door() {
 }
 
 // ------------------------------------------------------------ lid
-sensor_open = [sensor_b[0] - sensor_a[0] + win[0], win[1]];   // footprint of both windows
-sensor_at = L([sensor_a[0] - win[0] / 2, sensor_a[1] - win[1] / 2]);
+sx = [for (q = sensors) q[0]];
+sy = [for (q = sensors) q[1]];
+sensor_open = [max(sx) - min(sx) + win[0], max(sy) - min(sy) + win[1]];   // footprint of all windows
+sensor_at = L([min(sx) - win[0] / 2, min(sy) - win[1] / 2]);
 sensor_run = sensor_at[0];         // the door enters from the lid's -x edge
 rail_len = sensor_run + sensor_open[0] + lip;
 
@@ -174,15 +174,11 @@ module lid() {
         // standoff screw holes (M3 self-tap, from below)
         for (h = board_holes) translate([L(h)[0], L(h)[1], -board_gap - 1]) cylinder(d = 2.6, h = board_gap + lid_t - 0.6);
         // sensor windows
-        for (s = [sensor_a, sensor_b]) translate([L(s)[0] - win[0] / 2, L(s)[1] - win[1] / 2, -1]) cube([win[0], win[1], lid_t + 10]);
-        // switch windows: the switch body rises into them, the slider stands proud
-        for (s = [switch_1, switch_2])
-            translate([L(s)[0] - sw_body[0] / 2 - sw_clear, L(s)[1] - sw_body[1] / 2 - sw_clear, -1])
-                cube([sw_body[0] + 2 * sw_clear, sw_body[1] + 2 * sw_clear, lid_t + 2]);
+        for (q = sensors) translate([L(q)[0] - win[0] / 2, L(q)[1] - win[1] / 2, -1]) cube([win[0], win[1], lid_t + 10]);
         // relief over the supply capacitors (board columns 2-6, by the rails)
         translate([L(cap_zone[0])[0], L(cap_zone[0])[1], -1]) cube([cap_zone[1][0] - cap_zone[0][0], cap_zone[1][1] - cap_zone[0][1], 1 + cap_relief]);
         // test points: snap holes in a thinned boss
-        for (t = [tp_ch1, tp_ch2, tp_gnd1, tp_gnd2]) {
+        for (t = tps) {
             translate([L(t)[0], L(t)[1], -3]) cylinder(d = tp_hole, h = lid_t + 4);
             translate([L(t)[0], L(t)[1], -3]) cylinder(d = 5, h = 3 + lid_t - tp_boss_t);
         }
@@ -190,7 +186,7 @@ module lid() {
 }
 
 // Door rails along the lid top; the door slides in from the lid's -x edge
-// and stops against an end block just past the B window.
+// and stops against an end block just past the windows.
 module sensor_rails() {
     h = door_t + clr + over_t;
     for (side = [0, 1]) {
@@ -215,17 +211,14 @@ module label(txt, p, size = 3.0, dx = 0, dy = 0, ha = "center") {
 }
 
 module labels() {
-    label("CH1", L(tp_ch1), 2.6, 0, -4.2);
-    label("CH2", L(tp_ch2), 2.6, 0, -4.2);
-    label("GND", L(tp_gnd1), 2.2, 0, -4.2);
-    label("GND", L(tp_gnd2), 2.2, 0, -4.2);
-    // slider toward a value selects that resistor (confirm with a meter)
-    label("1k", L(switch_1), 2.4, -sw_body[0] / 2 - 1.2, 0, "right");
-    label("100k", L(switch_1), 2.4, sw_body[0] / 2 + 1.2, 0, "left");
-    label("10k", L(switch_2), 2.4, -sw_body[0] / 2 - 1.2, 0, "right");
-    label("1M", L(switch_2), 2.4, sw_body[0] / 2 + 1.2, 0, "left");
-    label("A", L(sensor_a), 3.0, 0, -win[1] / 2 - lip - clr - rail_w - 3);
-    label("B", L(sensor_b), 3.0, 0, -win[1] / 2 - lip - clr - rail_w - 3);
+    for (t = tps) {
+        top = t[1] > board[1] / 2;
+        label(t[2], L([t[0], t[1]]), t[2] == "GND" ? 2.2 : 2.6, 0, top ? -4.2 : 4.2);
+    }
+    // which window feeds which channel: to the right of the door's end stop
+    names = ["CH1 1k", "CH2 10k", "CH3 100k", "CH4 1M"];
+    lx = L([max(sx) + win[0] / 2 + lip + clr + 2.4 + 2.0, 0])[0];
+    for (i = [0 : 3]) label(names[i], [lx, L(sensors[i])[1]], 2.2, 0, 0, "left");
     label("9V", [outer[0] - 18, 8], 3.0);
 }
 

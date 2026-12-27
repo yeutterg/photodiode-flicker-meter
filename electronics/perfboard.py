@@ -5,10 +5,13 @@
 The Perma-Proto is laid out like a half-size breadboard: 30 numbered columns;
 holes a-e of one column are joined, f-j likewise; a +/- rail pair runs along
 each long edge. Top and bottom rails are NOT joined (a jumper does that here).
-Coordinates match enclosure/flicker-meter.scad: CH1 lives in column 10, CH2 in
-column 24, the range switches in row b; each photodiode lies in row g of the
-lower half, anode in the channel's column, cathode two columns over (its legs
-are 5.1 mm apart), and a short jumper crosses the centre gap to the node.
+Coordinates match enclosure/flicker-meter.scad. Four photodiodes sit in a
+tight cluster: anodes in columns 14 and 18, all cathodes in column 16. Each
+BPW34 lies across two columns (its legs are 5.1 mm apart):
+  D1 row c -> CH1 (1 k), D2 row e -> CH2 (10 k)    upper half
+  D3 row f -> CH3 (100 k), D4 row h -> CH4 (1 M)   lower half
+Upper and lower columns are separate strips, so column 14 top is CH1 and
+column 14 bottom is CH3, and so on.
 """
 import pathlib
 
@@ -28,15 +31,15 @@ for i, r in enumerate("abcde"):
 for i, r in enumerate("fghij"):
     ROWS[r] = 21.59 - i * P
 ROWS.update({"B+": 6.35, "B-": 3.81})
-CH1, CH2 = 10, 24
-TP_Y = 50.8 + 3.0          # test points in the lid, just past the board edge
+COL_A, COL_K, COL_B = 14, 16, 18
+TP_TOP, TP_BOT = 50.8 + 3.0, -3.0   # test points in the lid, just past the board edges
 
 
 def h(col, row):
     return (X0 + (col - 1) * P, ROWS[row])
 
 
-RED, BLK, YEL, BLU = "#d62728", "#222222", "#e6b800", "#1f77b4"
+RED, BLK, YEL, BLU, GRN, PUR = "#d62728", "#222222", "#e6b800", "#1f77b4", "#2ca02c", "#9467bd"
 fig, ax = plt.subplots(figsize=(15, 10.5))
 ax.set_aspect("equal")
 ax.axis("off")
@@ -102,35 +105,27 @@ def resistor(a, b, name, value, z=7, label_dx=1.8):
             va="center", zorder=9, fontweight="bold")
 
 
-def slide_switch(col, name, left_val, right_val):
-    cx, cy = h(col, "b")
-    ax.add_patch(Rectangle((cx - 5.8, cy - 2.0), 11.6, 4.0, fc="#111", ec="#888", lw=1, zorder=8))
-    ax.add_patch(Rectangle((cx - 2.25, cy - 1.0), 2.0, 2.0, fc="#666", ec="#bbb", lw=0.8, zorder=9))
-    for dc in (-1, 0, 1):
-        ax.add_patch(Circle(h(col + dc, "b"), 0.45, fc="#ddd", ec="black", lw=0.5, zorder=10))
-    ax.text(cx, cy - 2.4, f"{name} (EG1218)", ha="center", va="top", fontsize=7, color="white", zorder=10, fontweight="bold")
-    ax.text(cx - 6.1, cy - 0.3, f"{left_val} ", ha="right", va="center", fontsize=6.5, color="#ffd27f", zorder=10,
-            bbox=dict(fc="#2f6f3e", ec="none", pad=0.3))
-    ax.text(cx + 6.1, cy - 0.3, f" {right_val}", ha="left", va="center", fontsize=6.5, color="#ffd27f", zorder=10,
-            bbox=dict(fc="#2f6f3e", ec="none", pad=0.3))
-
-
-def photodiode(col, name):
-    a, k = h(col, "g"), h(col + 2, "g")
+def photodiode(acol, row, name):
+    a, k = h(acol, row), h(COL_K, row)
     cx, cy = (a[0] + k[0]) / 2, a[1]
     ax.add_patch(Rectangle((cx - 2.7, cy - 2.15), 5.4, 4.3, fc="#222", ec="#ccc", lw=1, zorder=8))
     ax.add_patch(Rectangle((cx - 1.5, cy - 1.5), 3.0, 3.0, fc="#7a5cff", ec="none", alpha=0.8, zorder=9))
     for p in (a, k):
         ax.add_patch(Circle(p, 0.45, fc="#ddd", ec="black", lw=0.5, zorder=10))
-    ax.text(a[0], cy - 3.0, "A", fontsize=6, color="white", ha="center", va="top", zorder=10)
-    ax.text(k[0], cy - 3.0, "K", fontsize=6, color="white", ha="center", va="top", zorder=10)
-    ax.text(cx - 3.2, cy, name, fontsize=7, color="white", ha="right", va="center", zorder=10, fontweight="bold")
+    ax.text(a[0], cy + 0.1, "A", fontsize=5.5, color="white", ha="center", va="bottom", zorder=11)
+    ax.text(k[0], cy + 0.1, "K", fontsize=5.5, color="white", ha="center", va="bottom", zorder=11)
+    right = acol > COL_K
+    ax.text(cx + (3.1 if right else -3.1), cy, name, fontsize=7, color="white", ha="left" if right else "right",
+            va="center", zorder=10, fontweight="bold")
+    dashed_rect(cx, cy, 4.4, 4.4, "", color="#ccf")
 
 
-def test_point(x, label, color):
-    ax.add_patch(Circle((x, TP_Y), 1.6, fc=color, ec="black", lw=1, zorder=8))
-    ax.add_patch(Circle((x, TP_Y), 0.7, fc="white", ec="black", lw=0.5, zorder=9))
-    ax.text(x, TP_Y + 2.2, label, ha="center", va="bottom", fontsize=8, fontweight="bold", zorder=9)
+def test_point(x, y, label, color):
+    ax.add_patch(Circle((x, y), 1.6, fc=color, ec="black", lw=1, zorder=8))
+    ax.add_patch(Circle((x, y), 0.7, fc="white", ec="black", lw=0.5, zorder=9))
+    top = y > 25
+    ax.text(x, y + (2.2 if top else -2.2), label, ha="center", va="bottom" if top else "top", fontsize=8,
+            fontweight="bold", zorder=9)
 
 
 # --- supply ---------------------------------------------------------------------------
@@ -147,40 +142,40 @@ for col, name, fc in ((5, "C2\n100nF", "#e8a33d"), (6, "C1 10µF\n(- leg to -)",
             ha="left" if col == 6 else "right", va="top", zorder=9)
 dashed_rect(10.5, 44.5, 13, 11, "", color="#9ad")
 ax.text(-1.5, 40.0, "dashed box:\nlid relief,\ncaps lie\nflat here", fontsize=6, color="#557", ha="right", va="center")
-# top + rail to bottom + rail (they are separate on this board)
+# join the top and bottom rails (they are separate on this board)
 wire(h(30, "T+"), h(30, "B+"), RED, via=(h(30, "T+")[0] + 2.6, 25.4))
+wire(h(29, "T-"), h(29, "B-"), BLK, via=(h(29, "T-")[0] + 4.2, 25.4))
 
-# --- channels ------------------------------------------------------------------------------
-for col, chan, sname, dname, rl, rr, vl, vr, wc in (
-        (CH1, "CH1", "S1", "D1\nsensor A", "R2", "R3", "1k", "100k", YEL),
-        (CH2, "CH2", "S2", "D2\nsensor B", "R4", "R5", "10k", "1M", BLU)):
-    slide_switch(col, sname, vl, vr)
-    resistor(h(col - 1, "a"), h(col - 1, "T-"), rl, vl, label_dx=-1.4)
-    resistor(h(col + 1, "a"), h(col + 1, "T-"), rr, vr, label_dx=1.4)
-    photodiode(col, dname)
-    wire(h(col, "e"), h(col, "f"), wc)                       # node strip to the anode strip, across the gap
-    wire(h(col + 2, "j"), h(col + 2, "B+"), RED)             # cathode strip to +9 V
-    wire(h(col, "a"), (h(col, "a")[0], TP_Y - 1.6), wc)      # node to the lid test point
-    test_point(h(col, "a")[0], chan, "#d33")
-    dashed_rect(h(col + 1, "g")[0], ROWS["g"], 6.5, 6.5, "lid window", color="#ccf")
-for gx, gcol in ((h(CH1, "a")[0] - 9, 7), (h(CH2, "a")[0] + 9, 28)):
-    wire(h(gcol, "T-"), (gx, TP_Y - 1.6), BLK, via=(gx, ROWS["T-"] + 1.5) if abs(gx - h(gcol, 'T-')[0]) > 0.5 else None)
-    test_point(gx, "GND", "#222")
+# --- sensors and channels ---------------------------------------------------------------------
+tdx = P / 2
+for acol, row, name, rname, val, rrow, rail, trow, tpy, chan, wc in (
+        (COL_A, "c", "D1", "R2", "1k", "a", "T-", "b", TP_TOP, "CH1", YEL),
+        (COL_B, "e", "D2", "R3", "10k", "a", "T-", "b", TP_TOP, "CH2", BLU),
+        (COL_A, "f", "D3", "R4", "100k", "j", "B-", "i", TP_BOT, "CH3", GRN),
+        (COL_B, "h", "D4", "R5", "1M", "j", "B-", "i", TP_BOT, "CH4", PUR)):
+    photodiode(acol, row, name)
+    resistor(h(acol, rrow), h(acol, rail), rname, val, label_dx=-1.4)
+    wire(h(acol, trow), (h(acol, trow)[0] + tdx, tpy + (-1.6 if tpy > 25 else 1.6)), wc)
+    test_point(h(acol, trow)[0] + tdx, tpy, chan, "#d33")
+wire(h(COL_K, "a"), h(COL_K, "T+"), RED)       # upper cathodes (D1, D2) to +9 V
+wire(h(COL_K, "j"), h(COL_K, "B+"), RED)       # lower cathodes (D3, D4) to +9 V
+gx_top = h(COL_A, "a")[0] - 10.16 + tdx
+wire(h(10, "T-"), (gx_top, TP_TOP - 1.6), BLK)
+test_point(gx_top, TP_TOP, "GND", "#222")
+gx_bot = h(COL_B, "a")[0] + 10.16 + tdx
+wire(h(22, "B-"), (gx_bot, TP_BOT + 1.6), BLK)
+test_point(gx_bot, TP_BOT, "GND", "#222")
 
 ax.set_xlim(-14, 92)
-ax.set_ylim(-17, 66)
-ax.set_title("Photodiode flicker meter: wiring on an Adafruit Perma-Proto half-size (top view, parts side)", fontsize=12)
-ax.text(-13, -4,
-        "How it works: each sensor node strip (column 10 = CH1, column 24 = CH2) joins the photodiode anode, the switch's middle pin "
-        "and the wire up to that channel's test point.\n"
-        "The switch's outer pins sit in the neighbouring columns; each one has its own load resistor down to the - rail. "
-        "Slider toward a value = that resistor (check with a meter).\n"
-        "Each photodiode lies in row g: anode (A) in the channel's lower strip, which a short jumper joins to the node across the centre gap; cathode (K, the marked leg)\n"
-        "two columns over, jumpered to the bottom + rail. A red jumper at column 30 joins the top and bottom + rails (they are separate on this board).\n"
-        "Test points (red CH1/CH2, black GND) snap into the lid just past the top edge of the board; run short wires up to them before "
-        "closing the lid.\n"
-        "Wire colours: red +9 V, black GND, yellow CH1, blue CH2. Resistors: 1/4 W, laid flat (everything on the board must stay "
-        "under 3.2 mm, except in the dashed relief zone).",
+ax.set_ylim(-30, 66)
+ax.set_title("Four-channel photodiode flicker meter: wiring on an Adafruit Perma-Proto half-size (top view, parts side)", fontsize=12)
+ax.text(-13, -9,
+        "Four channels, all live: each photodiode's anode strip is that channel's node, with its load resistor to the - rail and a wire to its red test point.\n"
+        "Upper half: D1 (row c) feeds CH1 through 1 k, D2 (row e) feeds CH2 through 10 k. Lower half: D3 (row f) feeds CH3 through 100 k, D4 (row h) feeds CH4 through 1 M.\n"
+        "All cathodes (K, the leg by the marked corner) are in column 16; a short red jumper takes each half's column 16 to its + rail.\n"
+        "Red and black jumpers at columns 29-30 join the top and bottom rails, which are separate on this board.\n"
+        "Test points snap into the lid just past the board edges (GND, CH1, CH2 at the top; CH3, CH4, GND at the bottom); solder ~5 cm wires to them before closing up.\n"
+        "Wire colours: red +9 V, black GND, yellow CH1, blue CH2, green CH3, purple CH4. Lay resistors flat: everything must stay under 3.2 mm except in the dashed relief zone.",
         fontsize=8, va="top")
 fig.savefig(HERE / "perfboard.png", dpi=150, bbox_inches="tight")
 fig.savefig(HERE / "perfboard.svg", bbox_inches="tight")

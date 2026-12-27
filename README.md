@@ -1,15 +1,18 @@
 # Photodiode flicker meter
 
-A two-channel light sensor for an oscilloscope. Two BPW34 photodiodes turn
-light into a voltage your scope probes can clip onto, so you can see the
+A four-channel light sensor for an oscilloscope. Four BPW34 photodiodes turn
+light into voltages your scope probes can clip onto, so you can see the
 waveform of an LED lamp, a dimmer, or a display backlight: PWM frequency,
 duty cycle, ripple, steps in a fade.
 
-- Two channels with different gains, so one can watch the full waveform while
-  the other zooms in on small ripple or a dim tail.
-- Each channel has its own range switch (four combinations).
+- Four fixed channels, all live at once, each with a different gain (1 kΩ,
+  10 kΩ, 100 kΩ, 1 MΩ). No switches: clip onto whichever channels you need.
+  A 4-channel scope sees all of them; a 2-channel scope picks any two.
+- The four sensors sit in a tight cluster (about 10 × 23 mm), so they all see
+  the same light.
 - Battery powered (9 V), so there is no mains hum in the measurement.
-- Scope probes hook onto test-point loops on the lid; no BNC cables needed.
+- Scope probes hook onto test-point loops on the lid, with a ground loop at
+  each end so every probe has a short ground lead; no BNC cables needed.
 - 3D-printed enclosure with a slide-off sensor cover (closed = dark
   reference), a battery behind a removable door, and a 1/4"-20 tripod mount.
 
@@ -21,8 +24,8 @@ duty cycle, ripple, steps in a fade.
 
 Each photodiode is reverse-biased from the 9 V battery (cathode to +9 V,
 through a 100 Ω / 10 µF / 100 nF filter). Light makes a current flow through
-the diode into a load resistor to ground; the voltage across that resistor is
-what the scope sees:
+the diode into its load resistor to ground; the voltage across that resistor
+is what the scope sees:
 
     V_out = photocurrent × R_load
 
@@ -30,19 +33,25 @@ A BPW34 gives very roughly 50–70 µA per 1000 lux of white LED light (it is
 most sensitive in the near infrared, so treat it as a relative measurement,
 not a lux meter).
 
-| Channel | Switch position | R_load | Bandwidth with a 10× probe (~15 pF) | Use |
-|---|---|---|---|---|
-| CH1 | 1k | 1 kΩ | > 1 MHz (diode-limited) | Bright light, fast edges |
-| CH1 | 100k | 100 kΩ | ~60 kHz | Medium light |
-| CH2 | 10k | 10 kΩ | ~400 kHz | Bright to medium light |
-| CH2 | 1M | 1 MΩ | ~6 kHz | Very dim light, slow ripple |
+| Channel | R_load | Bandwidth with a 10× probe (~15 pF) | Use |
+|---|---|---|---|
+| CH1 | 1 kΩ | > 1 MHz (diode-limited) | Bright light, fast edges |
+| CH2 | 10 kΩ | ~400 kHz | Bright to medium light |
+| CH3 | 100 kΩ | ~60 kHz | Medium to dim light |
+| CH4 | 1 MΩ | ~6 kHz | Very dim light, slow ripple |
 
 Bandwidth is about 1 / (2π · R_load · C), where C is the photodiode
 capacitance (about 25 pF at 9 V) plus the probe's. A higher resistor gives
 more signal but less bandwidth. With the 1 MΩ range, use a 10× probe, not
 1×: a 1× probe and its cable add around 100 pF and cut the bandwidth to about
-1.5 kHz. The output saturates near 9 V; if the trace flattens at the top,
-switch to the lower resistor.
+1.5 kHz. A channel's output saturates near 9 V; if its trace flattens at the
+top, move the probe to a lower-resistance channel.
+
+Why four sensors instead of one sensor with a range switch or several taps:
+one photodiode can only feed one load. Stacking resistors in series and
+tapping between them makes every tap as slow as the largest resistor, which
+throws away the fast range. Separate sensors keep each channel's full
+bandwidth, and all four ranges are available at once.
 
 ## Parts
 
@@ -52,9 +61,8 @@ You need these plus a soldering iron, some solder and a 3D printer.
 
 | Qty | Part | Manufacturer part | DigiKey part | Price each (qty 1, Dec 2026) |
 |---|---|---|---|---|
-| 3 | Photodiode (1 spare) | Vishay BPW34 | [751-1015-ND](https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/BPW34/1681149) | $1.37 |
-| 3 | SPDT slide switch, 2.5 mm pins (1 spare) | E-Switch EG1218 | [EG1903-ND](https://www.digikey.com/en/products/detail/e-switch/EG1218/101726) | ~$0.70 |
-| 2 | Test point, red (CH1, CH2) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
+| 5 | Photodiode (1 spare) | Vishay BPW34 | [751-1015-ND](https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/BPW34/1681149) | $1.37 |
+| 4 | Test point, red (CH1–CH4) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
 | 2 | Test point, black (GND) | Keystone 5011 | [36-5011-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5011/255333) | $0.28 |
 | 1 | 9 V alkaline battery | Energizer EN22 | [EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825) | $2.58 |
 | 1 | 9 V battery snap | Keystone 233 | [36-233-ND](https://www.digikey.com/en/products/detail/keystone-electronics/233/68726) | $0.69 |
@@ -68,7 +76,7 @@ You need these plus a soldering iron, some solder and a 3D printer.
 | 1 | Perfboard, half-size breadboard layout | Adafruit Perma-Proto half (1609) | [1528-1195-ND](https://www.digikey.com/en/products/detail/adafruit-industries-llc/1609/5353655) | $4.50 |
 
 Resistors, capacitors, battery and board are common: use what you have. Any
-¼ W resistors work; 1 % ones keep the two channels' gains accurate.
+¼ W resistors work; 1 % ones keep the channels' gain ratios accurate.
 
 ### Amazon or a hardware store
 
@@ -79,8 +87,8 @@ Resistors, capacitors, battery and board are common: use what you have. Any
 - Optional: copper foil tape with conductive adhesive, to line the box as a
   shield (connect it to GND). Usually unnecessary: the meter runs on a battery
   and only the 1 MΩ range has a high-impedance node. Add it only if, with the
-  sensor door closed on the 1M range, you see 50/60 Hz or switching-supply
-  hash on the scope. DigiKey sells 3M 1181, but at around $50 a roll; a
+  sensor door closed, you see 50/60 Hz or switching-supply
+  hash on CH4 (1 MΩ) on the scope. DigiKey sells 3M 1181, but at around $50 a roll; a
   generic roll from Amazon is a fraction of that.
 - Black PLA for the enclosure, a little white PLA for the labels
 
@@ -90,26 +98,32 @@ Resistors, capacitors, battery and board are common: use what you have. Any
 
 The Adafruit Perma-Proto half-size board is wired like a half-size
 breadboard: each numbered column's holes a–e are joined, f–j likewise, and a
-+/- rail pair runs along each long edge. The top and bottom + rails are not
-joined, so a jumper at column 30 links them.
++/- rail pair runs along each long edge. The top and bottom halves are
+separate: column 14 rows a–e and column 14 rows f–j are different strips, and
+the top and bottom rails are not joined (two jumpers at columns 29–30 join
+them).
 
-- **CH1** uses column 10, **CH2** column 24. That column (rows a–e) joins the
-  switch's middle pin, the wire up to the channel's red test point, and a short
-  jumper across the centre gap to the photodiode's anode.
-- Each **slide switch** sits in row b with its three pins in three neighbouring
-  columns. The outer pins each get a load resistor laid flat up to the − rail.
-- Each **photodiode** lies flat in row g with the sensitive face up: anode (A)
-  in the channel's column, cathode (K, the leg by the marked corner) two
-  columns over, jumpered to the bottom + rail.
+- **Photodiodes:** each BPW34 lies flat, sensitive face up, across two
+  columns (its legs are 5.1 mm apart). All cathodes (K, the leg by the marked
+  corner) go in column 16; anodes go in column 14 or 18:
+
+  | Sensor | Row | Anode column | Channel | Load |
+  |---|---|---|---|---|
+  | D1 | c | 14 (top half) | CH1 | 1 kΩ |
+  | D2 | e | 18 (top half) | CH2 | 10 kΩ |
+  | D3 | f | 14 (bottom half) | CH3 | 100 kΩ |
+  | D4 | h | 18 (bottom half) | CH4 | 1 MΩ |
+
+- **Loads:** each anode strip gets its resistor, laid flat, to the nearest −
+  rail, and a wire to its red test point.
+- **Supply:** a short red jumper takes column 16 to the + rail in each half.
+  R1 and the capacitors sit at the left end.
 - **Height limit:** the board hangs 3.2 mm under the lid. Lay the resistors
   flat. The two capacitors go in the dashed zone by the rails (columns 2–6),
   where the lid has a pocket that gives 4.8 mm; lay them on their side.
-- **Test points** snap into the lid, not the board. Solder a short wire
-  (about 5 cm) from each test point's legs to the board before closing the lid.
-
-Check the switch direction with a multimeter before closing up: the lid labels
-assume that pushing the slider toward a value connects that resistor. If yours
-is the other way, swap the two resistors or relabel.
+- **Test points** snap into the lid, not the board: GND, CH1, CH2 just past
+  the top edge, CH3, CH4, GND past the bottom edge. Solder a short wire (about
+  5 cm) from each test point's legs to the board before closing the lid.
 
 ## Enclosure
 
@@ -123,7 +137,7 @@ is the other way, swap the two resistors or relabel.
 | Box | `stl/box.stl` | Floor has the battery door slot; tripod nut drops into a pocket in the end wall |
 | Lid | `stl/lid.stl` | Print upside down (top face on the bed); standoffs and test-point bosses face up |
 | Labels | `stl/labels.stl` | Raised 0.6 mm text; print in white with a filament change or as a second body |
-| Sensor door | `stl/sensor_door.stl` | Slides along rails over both sensor windows; slide it off to measure |
+| Sensor door | `stl/sensor_door.stl` | Slides along rails over the four sensor windows; slide it off to measure |
 | Battery door | `stl/battery_door.stl` | Slides out of the floor sideways to swap the battery |
 
 Print in black PLA, 0.2 mm layers, 3 walls, 20 % infill. No supports should be
@@ -133,28 +147,30 @@ needed except possibly under the tripod nut pocket.
 ![Tripod mount](enclosure/renders/tripod-mount.png)
 
 **Before printing, check against your parts:** board size and mounting-hole
-positions (`board`, `board_holes`), the switch body (`sw_body`), the test-point
-hole (`tp_hole`, 1.6 mm snap fit), and your 1/4"-20 nut (`nut_af`, `nut_t`).
+positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap fit), and your 1/4"-20 nut (`nut_af`, `nut_t`).
 
 ## Assembly
 
 1. Print the parts. Press the 1/4"-20 nut into its pocket from the top of the box.
 2. Solder the board as in the wiring picture. Leave about 5 cm wires for the
    four test points and the battery snap.
-3. Push the four test points into the lid from the top (red at CH1/CH2, black
-   at GND) and solder their wires.
-4. Screw the board to the lid standoffs (M3 × 8) so the switch sliders come up
-   through their windows and the photodiodes sit under the sensor windows.
+3. Push the six test points into the lid from the top (red at CH1–CH4, black
+   at the two GNDs) and solder their wires.
+4. Screw the board to the lid standoffs (M3 × 8) so the photodiodes sit under
+   the four sensor windows.
 5. Clip the battery in, lay it in the floor bay and slide the battery door shut.
 6. Screw the lid onto the box (M3 × 8, four corners). Slide the sensor door on.
 
 ## Using it
 
-1. Clip each probe's ground lead to a GND loop and its tip to CH1 / CH2.
+1. Clip each probe's tip to a channel and its ground lead to the nearest GND
+   loop. One ground clip is enough electrically (all probe grounds join inside
+   the scope); a short ground on each probe keeps fast edges clean on CH1.
    Use 10× probes and DC coupling.
 2. With the sensor door closed, note the dark baseline (should be near 0 V).
-3. Slide the door off, point the sensors at the light, and pick ranges: start
-   with CH1 at 1k and CH2 at 1M; switch down if a trace hits the top (~9 V).
+3. Slide the door off and point the sensors at the light. Watch the
+   channels that are neither flat at the bottom nor clipped at the top
+   (~9 V): bright lamps usually suit CH1/CH2, dim or deep-dimmed ones CH3/CH4.
 4. Flicker percent = (max − min) / (max + min) × 100, from the scope's
    max/min measurements. Modulation depth, frequency and duty cycle come
    straight from the trace.
