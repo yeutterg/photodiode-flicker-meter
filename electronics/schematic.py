@@ -49,6 +49,6 @@ with schemdraw.Drawing(show=False) as d:
         "Photodiodes are reverse-biased (cathode to +9 V); each output = photocurrent × the selected resistor.\n"
         "Two black GND test points (TP3, TP4) for the probe ground clips, the battery minus and the optional copper-foil lining connect to the ground rail.",
         loc="right", fontsize=9, halign="left"))
-    d.save(str(HERE / "schematic.svg"))
-    d.save(str(HERE / "schematic.png"), dpi=160)
+    d.save(str(HERE / "schematic.svg"), transparent=False)
+    d.save(str(HERE / "schematic.png"), dpi=160, transparent=False)
 print("ok")
