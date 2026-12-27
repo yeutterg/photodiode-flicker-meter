@@ -11,7 +11,7 @@ duty cycle, ripple, steps in a fade.
 - The four sensors sit in a tight cluster (about 10 × 23 mm), so they all see
   the same light.
 - Battery powered (9 V), so there is no mains hum in the measurement, with a
-  power toggle on the end wall.
+  power slide switch on the end wall.
 - Scope probes hook onto test-point loops in a row on the front side wall
   (GND, CH1–CH4, GND), so probes and cables stay out of the light path and
   every probe has a short ground lead; no BNC cables needed.
@@ -67,7 +67,7 @@ You need these plus a soldering iron, some solder and a 3D printer.
 | 4 | Test point, red (CH1–CH4) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
 | 2 | Test point, black (GND) | Keystone 5011 | [36-5011-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5011/255333) | $0.28 |
 | 1 | 9 V alkaline battery (6LF22) | Panasonic 6LF22XWA/B (or Energizer EN22) | 11-6LF22XWA/B-ND ([EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825)) | ~$2–3 |
-| 1 | Power switch, mini toggle SPDT, 1/4-40 threaded bushing, solder lugs, nut included | E-Switch 100SP1T1B1M1QEH | [DigiKey page](https://www.digikey.com/en/products/detail/e-switch/100SP1T1B1M1QEH/378819) | ~$2.63 |
+| 1 | Power switch, panel-mount slide SPDT, 5.5 mm actuator, solder lugs | E-Switch EG1201A (EG1201 has a 4 mm actuator that only stands 2 mm proud; it works but is harder to push) | [EG1201A](https://www.digikey.com/en/products/detail/e-switch/EG1201A/101723) ([EG1201](https://www.digikey.com/en/products/detail/e-switch/EG1201/101720)) | ~$0.84 |
 | 1 | 9 V battery snap | Keystone 233 | [36-233-ND](https://www.digikey.com/en/products/detail/keystone-electronics/233/68726) | $0.69 |
 | 1 | Resistor 100 Ω, ¼ W 1 % | Yageo MFR-25FBF52-100R | 100XBK-ND | $0.10 |
 | 1 | Resistor 1 kΩ, ¼ W 1 % | Yageo MFR-25FBF52-1K (or TE LR1F1K0) | 1.00KXBK-ND (A105951CT-ND) | $0.10 |
@@ -84,6 +84,7 @@ Resistors, capacitors, battery and board are common: use what you have. Any
 ### Amazon or a hardware store
 
 - 1/4"-20 hex nut (tripod mount)
+- 2 × M2 × 6 mm screws and 2 × M2 nuts for the power switch
 - 4 × M3 × 8 mm countersunk (flat-head) screws for the lid, which sit flush
 - 2 × M3 × 6 mm pan-head screws to hang the board from the lid standoffs
   (self-tapping screws for plastic work best for both)
@@ -132,7 +133,8 @@ them).
 ## Enclosure
 
 ![Exploded view](enclosure/renders/overview.png)
-![Left end: power switch](enclosure/renders/showcase-left.png)
+![Left end: power slide switch](enclosure/renders/showcase-left.png)
+![Power switch close-up](enclosure/renders/showcase-switch.png)
 ![Front wall: contacts with range, bandwidth and full-scale light](enclosure/renders/showcase-front.png)
 
 About 90 × 69 × 31 mm overall (plus the tripod pad).
@@ -176,9 +178,10 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
 1. Print the parts. Press the 1/4"-20 nut into its pocket from the top of the box.
 2. Solder the board as in the wiring picture. Leave about 5 cm wires for the
    four test points and the battery snap.
-3. Fit the power switch through the left end wall (lever outside, flats of the
-   lugs vertical) and tighten its nut on the outside. Battery red goes to the
-   bottom lug, the centre lug to the board; lever up is on.
+3. Screw the power switch to the inside of the left end wall, slider through
+   the slot, with two M2 × 6 screws from outside and M2 nuts inside. Centre lug
+   to the board; battery red to the outer lug that connects to the centre with
+   the slider at the ON end (check with a meter).
 4. Push the six test points into the front wall from outside (red at
    CH1–CH4, black at the two GNDs) and solder their wires to the board.
 5. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
@@ -194,7 +197,7 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
    loop. One ground clip is enough electrically (all probe grounds join inside
    the scope); a short ground on each probe keeps fast edges clean on CH1.
    Use 10× probes and DC coupling.
-2. Flip the power switch up (on). With the sensor door closed, note the dark baseline (should be near 0 V).
+2. Slide the power switch to ON. With the sensor door closed, note the dark baseline (should be near 0 V).
 3. Slide the door off and point the sensors at the light. Watch the
    channels that are neither flat at the bottom nor clipped at the top
    (~9 V): bright lamps usually suit CH1/CH2, dim or deep-dimmed ones CH3/CH4.

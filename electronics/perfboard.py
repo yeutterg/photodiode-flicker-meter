@@ -134,11 +134,11 @@ def test_point(x, y, label, color):
 # --- supply ---------------------------------------------------------------------------
 # battery red goes through the power switch (SW1, left end wall) first
 SW = (-9.0, 25.4)
-ax.add_patch(Rectangle((SW[0] - 3.4, SW[1] - 6.35), 6.86, 12.7, fc="#333", ec="black", lw=1, zorder=7))
-for dy in (-3.96, 0, 3.96):
+ax.add_patch(Rectangle((SW[0] - 2.9, SW[1] - 9.5), 5.8, 19.0, fc="#333", ec="black", lw=1, zorder=7))
+for dy in (-3.0, 0, 3.0):
     ax.add_patch(Circle((SW[0] + 1.8, SW[1] + dy), 0.8, fc="#ccc", ec="black", lw=0.5, zorder=8))
-ax.text(SW[0], SW[1] - 8.2, "SW1 power\n(left wall,\nunder board)", ha="center", va="top", fontsize=7)
-wire((h(2, "a")[0] - 6, 60), (SW[0] + 1.8, SW[1] - 3.96), RED, via=(SW[0] + 4.6, SW[1] - 3.96))
+ax.text(SW[0], SW[1] - 10.6, "SW1 EG1201A\n(left wall,\nunder board)", ha="center", va="top", fontsize=7)
+wire((h(2, "a")[0] - 6, 60), (SW[0] + 1.8, SW[1] - 3.0), RED, via=(SW[0] + 4.6, SW[1] - 3.0))
 ax.text(h(2, "a")[0] - 6, 60.8, "9 V snap RED", ha="center", fontsize=7.5)
 wire((SW[0] + 1.8, SW[1]), h(2, "a"), RED)
 wire((h(3, "T-")[0] - 13, 57), h(3, "T-"), BLK)
@@ -188,7 +188,7 @@ ax.text(-13, -16,
         "Upper half: D1 (row c) feeds CH1 through 1 k, D2 (row e) feeds CH2 through 10 k. Lower half: D3 (row f) feeds CH3 through 100 k, D4 (row h) feeds CH4 through 1 M.\n"
         "All cathodes (K, the leg by the marked corner) are in column 16; a short red jumper takes each half's column 16 to its + rail.\n"
         "Red and black jumpers at columns 29-30 join the top and bottom rails, which are separate on this board.\n"
-        "Power: battery red to SW1's bottom lug (nearest the floor), centre lug to column 2 row a. A toggle joins the centre to the lug opposite the lever, so lever up = on.\n"
+        "Power: centre lug of SW1 to column 2 row a; battery red to the outer lug that the centre connects to with the slider at ON (check with a meter).\n"
         "Test points snap into the box's front wall, in a row GND, CH1, CH2, CH3, CH4, GND; solder ~6 cm wires from them to the board (the drawn routes are only a guide).\n"
         "Wire colours: red +9 V, black GND, yellow CH1, blue CH2, green CH3, purple CH4. Lay resistors flat: everything must stay under 3.2 mm except in the dashed relief zone.",
         fontsize=8, va="top")

@@ -44,7 +44,7 @@ with schemdraw.Drawing(show=False) as d:
     d.add(elm.Dot(open=True).at((xs[-1] + 2.5, GND)).label("TP5, TP6\nGND", loc="right"))
     d.add(elm.Label().at((0, GND - 1.6)).label(
         "Four identical channels, all live at once; only the load resistor differs. Each output = that sensor's photocurrent × its resistor.\n"
-        "Photodiodes are reverse-biased (cathode to +9 V). TP1-TP4: red test points (probe tips). TP5, TP6: black test points (probe grounds). SW1: power toggle on the end wall.\n"
+        "Photodiodes are reverse-biased (cathode to +9 V). TP1-TP4: red test points (probe tips). TP5, TP6: black test points (probe grounds). SW1: power slide switch on the end wall.\n"
         "Every probe ground is tied together inside the scope, so one GND clip is enough; a second, nearby one keeps leads short.",
         loc="right", fontsize=9, halign="left"))
     d.save(str(HERE / "schematic.svg"), transparent=False)

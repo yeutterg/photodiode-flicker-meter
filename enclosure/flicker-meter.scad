@@ -79,11 +79,14 @@ inner = [board[0] + 2 * margin[0], board[1] + 2 * margin[1],
 outer = [inner[0] + 2 * wall, inner[1] + 2 * wall, inner[2] + floor_t];
 tp_x = [for (i = [0 : 5]) outer[0] / 2 + (i - 2.5) * tp_pitch];   // along the front wall
 tp_z = outer[2] / 2 + 1.5;         // height of the row on the wall
-// Power switch: E-Switch 100SP1T1B1M1QEH mini toggle (1/4-40 threaded
-// bushing, solder lugs) through the left end wall, in the free space under the
-// board. Lever up = on.
-sw_hole = 6.5;                     // clearance for the 1/4" (6.35 mm) bushing
-sw_z = floor_t + 8.5;              // body spans about +/-6.4 mm around this
+// Power switch: E-Switch EG1201A panel-mount slide switch, screwed to the
+// inside of the left end wall (2 x M2) in the free space under the board.
+// Flange 19 x 5.8 mm, holes 2.3 mm at 15.5 mm; 3 x 3 mm slider stands 5.5 mm
+// off the flange (3.5 mm through the wall) and travels 3 mm.
+sw_slot = [3.0 + 3.0 + 0.6, 3.0 + 0.5];  // slider travel + width, plus clearance
+sw_pitch = 15.5;
+sw_screw = 2.4;
+sw_z = floor_t + 8.5;
 post = 6.5;                        // corner posts, M3 self-tap holes for the lid
 post_xy = [for (x = [wall + post / 2, outer[0] - wall - post / 2], y = [wall + post / 2, outer[1] - wall - post / 2]) [x, y]];
 B0 = [wall + margin[0], wall + margin[1]];  // board origin in box/lid xy
@@ -175,9 +178,9 @@ module box() {
             translate([x, -1, tp_z]) rotate([-90, 0, 0]) cylinder(d = tp_hole, h = wall + 2);
             translate([x, tp_boss_t, tp_z]) rotate([-90, 0, 0]) cylinder(d = 5.5, h = wall);
         }
-        // power switch through the left end wall, with a shallow spot face
-        translate([-1, outer[1] / 2, sw_z]) rotate([0, 90, 0]) cylinder(d = sw_hole, h = wall + 2);
-        translate([-0.01, outer[1] / 2, sw_z]) rotate([0, 90, 0]) cylinder(d = 10.5, h = 0.4);
+        // power switch: slider slot and two M2 screw holes through the left end wall
+        translate([-1, outer[1] / 2 - sw_slot[0] / 2, sw_z - sw_slot[1] / 2]) cube([wall + 2, sw_slot[0], sw_slot[1]]);
+        for (dy = [-1, 1] * sw_pitch / 2) translate([-1, outer[1] / 2 + dy, sw_z]) rotate([0, 90, 0]) cylinder(d = sw_screw, h = wall + 2);
         // battery door: opening through the floor plus a groove in the floor's
         // underside, open at the -y edge so the door slides out
         translate([batt_at[0], batt_at[1], -1]) cube([batt_open[0], batt_open[1], floor_t + 2]);
@@ -319,8 +322,8 @@ module box_labels() {
             wlabel(ranges[c][2], x, tp_z - 9.2, 1.7, font_reg);
         }
     }
-    // power switch, left end wall
-    for (k = [0, 1]) translate([0.01, outer[1] / 2, sw_z + (k == 0 ? 7.6 : -7.6)]) rotate([90, 0, -90])
+    // power switch, left end wall: OFF toward the front, ON toward the back
+    for (k = [0, 1]) translate([0.01, outer[1] / 2 + (k == 0 ? 1 : -1) * (sw_pitch / 2 + 6.6), sw_z]) rotate([90, 0, -90])
         linear_extrude(label_h) text(["ON", "OFF"][k], size = 2.4, font = font_bold, halign = "center", valign = "center");
     // legend at the right end of the row
     lx = tp_x[5] + tp_pitch * 0.75;
@@ -342,13 +345,18 @@ module bpw34() {
     color("#1a1a1a") translate([-2.7, -2.15, 0]) cube([5.4, 4.3, 3.0]);
     color("#4b5d9a") translate([-1.5, -1.5, 2.99]) cube([3.0, 3.0, 0.05]);
 }
-module power_switch() {        // as fitted, lever up (on); x points out of the wall
-    color("#bbb") {
-        rotate([0, 90, 0]) cylinder(d = 6.35, h = 8.9);
-        translate([0.4, 0, 0]) rotate([0, 90, 0]) cylinder(d = 10.0, h = 1.8, $fn = 6);   // nut
-        translate([8.9, 0, 0]) rotate([0, 90 - 22, 0]) cylinder(d1 = 3.0, d2 = 2.4, h = 10.4);
+module power_switch() {        // EG1201A as fitted, slider at ON; origin on the inner wall face, x outward
+    color("#222") {
+        translate([-1.2, -9.5, -2.9]) difference() {
+            cube([1.2, 19, 5.8]);
+            for (dy = [1.75, 17.25]) translate([-1, dy, 2.9]) rotate([0, 90, 0]) cylinder(d = 2.3, h = 3);
+        }
+        translate([-1.2 - 5.0, -5.55, -2.9]) cube([5.0, 11.1, 5.8]);
+        translate([0, 0, -1.5]) cube([5.5, 3.0, 3.0]);   // slider, 5.5 mm off the flange, at the ON end
     }
-    color("#222") translate([-12.0 - wall, -3.4, -6.35]) cube([12.0, 6.86, 12.7]);           // body inside
+    color("#bbb") for (k = [-1, 0, 1])
+        translate([-6.2 - 3.5, k * 2.5 - 0.2, -0.5]) cube([3.5, 0.4, 1.0]);
+    color("#999") for (dy = [-1, 1] * sw_pitch / 2) translate([wall, dy, 0]) rotate([0, 90, 0]) cylinder(d = 3.8, h = 1.2);
 }
 module showcase() {
     lz = outer[2];
@@ -359,7 +367,7 @@ module showcase() {
     for (q = sensors) translate([L(q)[0], L(q)[1], lz - board_gap]) bpw34();
     // test points
     color("#f2f2f2") box_labels();
-    translate([0, outer[1] / 2, sw_z]) mirror([1, 0, 0]) power_switch();
+    translate([wall, outer[1] / 2, sw_z]) mirror([1, 0, 0]) power_switch();
     for (i = [0 : 5]) translate([tp_x[i], 0, tp_z]) rotate([90, 0, 0]) tp_loop(tp_names[i] == "GND" ? "#111" : "#c62828");
     // sensor door slid back toward the -x edge
     color("#333") translate([-sensor_open[0] - 6, sensor_at[1] - lip, lz + lid_t]) sensor_door();
