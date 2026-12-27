@@ -11,8 +11,9 @@ duty cycle, ripple, steps in a fade.
 - The four sensors sit in a tight cluster (about 10 × 23 mm), so they all see
   the same light.
 - Battery powered (9 V), so there is no mains hum in the measurement.
-- Scope probes hook onto test-point loops on the lid, with a ground loop at
-  each end so every probe has a short ground lead; no BNC cables needed.
+- Scope probes hook onto test-point loops in a row on the front side wall
+  (GND, CH1–CH4, GND), so probes and cables stay out of the light path and
+  every probe has a short ground lead; no BNC cables needed.
 - 3D-printed enclosure with a slide-off sensor cover (closed = dark
   reference), a battery behind a removable door, and a 1/4"-20 tripod mount.
 
@@ -122,14 +123,14 @@ them).
 - **Height limit:** the board hangs 3.2 mm under the lid. Lay the resistors
   flat. The two capacitors go in the dashed zone by the rails (columns 2–6),
   where the lid has a pocket that gives 4.8 mm; lay them on their side.
-- **Test points** snap into the lid, not the board: GND, CH1, CH2 just past
-  the top edge, CH3, CH4, GND past the bottom edge. Solder a short wire (about
-  5 cm) from each test point's legs to the board before closing the lid.
+- **Test points** snap into the box's front wall, not the board, in a row:
+  GND, CH1, CH2, CH3, CH4, GND. Solder a wire (about 6 cm, so the lid can
+  open) from each test point's legs to the board.
 
 ## Enclosure
 
 ![Exploded view](enclosure/renders/overview.png)
-![Close-up of the sensor windows](enclosure/renders/showcase-closeup.png)
+![Front wall: contacts with range, bandwidth and full-scale light](enclosure/renders/showcase-front.png)
 
 About 90 × 69 × 31 mm overall (plus the tripod pad).
 `enclosure/clearance_check.scad` checks that the battery clears the board's
@@ -138,8 +139,9 @@ solder tails (2 mm with the defaults).
 `enclosure/flicker-meter.scad` (OpenSCAD) is fully parametric; the STLs in
 `enclosure/stl/` are exported from it with the defaults. Rounded corners and
 soft chamfers, flush countersunk lid screws, and a low plinth that carries the
-sensor door. The lid reads "BPW34 FLICKER METER" and labels every contact
-with its channel and range.
+sensor door. The lid reads "BPW34 FLICKER METER" and marks which window feeds
+which channel. The front wall labels every contact with its channel, range,
+bandwidth and full-scale light.
 
 The labels use TeX Gyre Heros, a free Helvetica clone, bundled in
 `enclosure/fonts/` under the GUST Font License so the model renders the same
@@ -151,7 +153,8 @@ the SCAD file.
 |---|---|---|
 | Box | `stl/box.stl` | The battery lies flat at one end, clear of the sensors, located by four lipped corner standoffs; tripod nut drops into a pocket in the end wall |
 | Lid | `stl/lid.stl` | Print upside down (top face on the bed); standoffs and test-point bosses face up |
-| Labels | `stl/labels.stl` | Raised 0.6 mm text; print in white with a filament change or as a second body |
+| Lid labels | `stl/labels.stl` | Raised 0.6 mm text on the lid; print in white with a filament change at that layer, or as a second body |
+| Front-wall labels | `stl/box_labels.stl` | Raised text on the vertical front wall; a layer filament change can't colour it, so print it as a second body on a multi-material printer, or touch it up with a white paint pen |
 | Sensor door | `stl/sensor_door.stl` | Slides along rails over the four sensor windows; slide it off to measure |
 | Battery door | `stl/battery_door.stl` | Slides out of the floor toward the front to swap the battery |
 
@@ -170,8 +173,8 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
 1. Print the parts. Press the 1/4"-20 nut into its pocket from the top of the box.
 2. Solder the board as in the wiring picture. Leave about 5 cm wires for the
    four test points and the battery snap.
-3. Push the six test points into the lid from the top (red at CH1–CH4, black
-   at the two GNDs) and solder their wires.
+3. Push the six test points into the front wall from outside (red at
+   CH1–CH4, black at the two GNDs) and solder their wires to the board.
 4. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
    the four sensor windows.
 5. Clip the battery in and push it up through the floor opening between the four standoffs

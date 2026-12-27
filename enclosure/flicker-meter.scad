@@ -3,13 +3,13 @@
 // The Adafruit Perma-Proto half board hangs under the lid, parts side up, on
 // two standoffs. Four BPW34 photodiodes sit in a tight cluster under four
 // small windows; a removable slide door covers them (closed = dark
-// reference). Six Keystone 5010/5011 test points snap into the lid itself:
-// GND, CH1, CH2 past the top edge of the board, CH3, CH4, GND past the bottom
-// edge. Short wires run from their legs to the board. The 9 V battery lies in
+// reference). Six Keystone 5010/5011 test points snap into the front side
+// wall (GND CH1 CH2 CH3 CH4 GND), so probes leave from the side and the
+// sensor face stays clear. Short wires run from their legs to the board. The 9 V battery lies in
 // the bottom of the box behind a removable slide door in the floor. A
 // captive 1/4"-20 nut in one end wall takes a camera tripod.
 //
-//   part = "box" | "lid" | "sensor_door" | "battery_door" | "labels" |
+//   part = "box" | "lid" | "sensor_door" | "battery_door" | "labels" | "box_labels" |
 //          "lid_preview" | "assembled" | "all"
 //
 // Print box, lid and doors in black (stray light matters). The labels are
@@ -47,19 +47,15 @@ col_a = 14;
 col_b = 18;
 sensors = [[col_x(col_a + 1), row_y(2)], [col_x(col_b - 1), row_y(4)],
            [col_x(col_a + 1), row_y(5)], [col_x(col_b - 1), row_y(7)]];
-// Test points: top edge GND, CH1, CH2; bottom edge CH3, CH4, GND.
-tp_top = board[1] + 3.0;
-tp_bot = -3.0;
-tp_dx = P / 2;                     // beside the node column, clear of its resistor
-tps = [[col_x(col_a) - 10.16 + tp_dx, tp_top, "GND"], [col_x(col_a) + tp_dx, tp_top, "CH1"],
-       [col_x(col_b) + tp_dx, tp_top, "CH2"],
-       [col_x(col_a) + tp_dx, tp_bot, "CH3"], [col_x(col_b) + tp_dx, tp_bot, "CH4"],
-       [col_x(col_b) + 10.16 + tp_dx, tp_bot, "GND"]];
+// Test points: one row on the front side wall, GND CH1 CH2 CH3 CH4 GND,
+// so the probes leave from the side and the sensor face stays clear.
+tp_names = ["GND", "CH1", "CH2", "CH3", "CH4", "GND"];
+tp_pitch = 11.0;                   // centre spacing along the wall
 
 // ------------------------------------------------------------ parts
 // Keystone 5010/5011: snap into a 1.6 mm hole in 1.57-2.36 mm material.
 tp_hole = 1.65;
-tp_boss_t = 1.6;                   // lid thinned to this under each test point
+tp_boss_t = 1.6;                   // wall thinned to this behind each test point
 // Parts taller than board_gap (the 10 uF and 100 nF capacitors) lie flat in
 // this zone; the lid underside is pocketed there for 3.2 + 1.6 = 4.8 mm.
 cap_zone = [[4, 39], [17, 50]];
@@ -81,6 +77,8 @@ batt_lip = 1.0;                    // lips on the battery standoffs that stop it
 inner = [board[0] + 2 * margin[0], board[1] + 2 * margin[1],
          board_gap + board[2] + tails + 0.8 /* air */ + batt_lip + 0.3 + batt[2]];
 outer = [inner[0] + 2 * wall, inner[1] + 2 * wall, inner[2] + floor_t];
+tp_x = [for (i = [0 : 5]) outer[0] / 2 + (i - 2.5) * tp_pitch];   // along the front wall
+tp_z = outer[2] / 2 + 1.5;         // height of the row on the wall
 post = 6.5;                        // corner posts, M3 self-tap holes for the lid
 post_xy = [for (x = [wall + post / 2, outer[0] - wall - post / 2], y = [wall + post / 2, outer[1] - wall - post / 2]) [x, y]];
 B0 = [wall + margin[0], wall + margin[1]];  // board origin in box/lid xy
@@ -167,6 +165,11 @@ module box() {
                 }
         }
         for (q = post_xy) translate([q[0], q[1], outer[2] - 12]) cylinder(d = 2.6, h = 13);
+        // test points in the front wall: snap holes, wall thinned behind each one
+        for (x = tp_x) {
+            translate([x, -1, tp_z]) rotate([-90, 0, 0]) cylinder(d = tp_hole, h = wall + 2);
+            translate([x, tp_boss_t, tp_z]) rotate([-90, 0, 0]) cylinder(d = 5.5, h = wall);
+        }
         // battery door: opening through the floor plus a groove in the floor's
         // underside, open at the -y edge so the door slides out
         translate([batt_at[0], batt_at[1], -1]) cube([batt_open[0], batt_open[1], floor_t + 2]);
@@ -238,11 +241,6 @@ module lid() {
         for (q = sensors) translate([L(q)[0] - win[0] / 2, L(q)[1] - win[1] / 2, -1]) cube([win[0], win[1], lid_t + 10]);
         // relief over the supply capacitors (board columns 2-6, by the rails)
         translate([L(cap_zone[0])[0], L(cap_zone[0])[1], -1]) cube([cap_zone[1][0] - cap_zone[0][0], cap_zone[1][1] - cap_zone[0][1], 1 + cap_relief]);
-        // test points: snap holes in a thinned boss, with a shallow spot face on top
-        for (t = tps) {
-            translate([L(t)[0], L(t)[1], -3]) cylinder(d = tp_hole, h = lid_t + 4);
-            translate([L(t)[0], L(t)[1], -3]) cylinder(d = 5, h = 3 + lid_t - tp_boss_t);
-        }
     }
 }
 
@@ -283,27 +281,40 @@ ranges = [["1k", "3 MHz", "130 klx"], ["10k", "400 kHz", "13 klx"],
 module wtext(txt, w, f) { resize([w, 0], auto = [true, true]) text(txt, font = f, size = 5, halign = "right", valign = "baseline"); }
 
 module labels() {
-    // test points: channel name nearest the loop, then range, speed and depth
-    for (t = tps) {
-        top = t[1] > board[1] / 2;
-        q = L([t[0], t[1]]);
-        d = top ? -1 : 1;
-        i = t[2] == "CH1" ? 0 : t[2] == "CH2" ? 1 : t[2] == "CH3" ? 2 : t[2] == "CH4" ? 3 : -1;
-        label(t[2], [q[0], q[1] + d * 3.6], t[2] == "GND" ? 2.2 : 2.4);
-        if (i >= 0) {
-            label(ranges[i][0], [q[0], q[1] + d * 6.3], 1.8, font_bold);
-            label(ranges[i][1], [q[0], q[1] + d * 8.6], 1.6, font_reg);
-            label(ranges[i][2], [q[0], q[1] + d * 10.8], 1.6, font_reg);
+    // which window feeds which channel, beside the door stop
+    lx = stop_x + 1.8;
+    for (i = [0 : 3]) label(str("CH", i + 1), [lx, L(sensors[i])[1]], 2.0, font_reg, "left");
+    // name plate: both lines exactly the same width, right-aligned
+    // (top band, right, clear of the corner screw)
+    tx = outer[0] - 11.0;
+    tw = 24;
+    translate([tx, outer[1] - 11.5, lid_t]) linear_extrude(label_h) wtext("BPW34", tw, font_bold);
+    translate([tx, outer[1] - 15.8, lid_t]) linear_extrude(label_h) wtext("FLICKER METER", tw, font_reg);
+}
+
+// Raised labels on the front wall, above and below each test point. They are
+// vertical, so colour them with a second material (part="box_labels") or a
+// paint pen; a layer-height filament swap cannot reach them.
+module wlabel(txt, x, z, size, f) {
+    translate([x, 0.01, z]) rotate([90, 0, 0]) linear_extrude(label_h)
+        text(txt, size = size, font = f, halign = "center", valign = "center");
+}
+module box_labels() {
+    for (i = [0 : 5]) {
+        x = tp_x[i];
+        n = tp_names[i];
+        wlabel(n, x, tp_z + 4.6, n == "GND" ? 2.2 : 2.5, font_bold);
+        c = i - 1;
+        if (c >= 0 && c < 4) {
+            wlabel(ranges[c][0], x, tp_z - 4.2, 2.0, font_bold);
+            wlabel(ranges[c][1], x, tp_z - 6.8, 1.7, font_reg);
+            wlabel(ranges[c][2], x, tp_z - 9.2, 1.7, font_reg);
         }
     }
-    // name plate: both lines exactly the same width, right-aligned
-    tx = outer[0] - 6.0;
-    tw = 24;
-    translate([tx, outer[1] / 2 + 1.2, lid_t]) linear_extrude(label_h) wtext("BPW34", tw, font_bold);
-    translate([tx, outer[1] / 2 - 3.2, lid_t]) linear_extrude(label_h) wtext("FLICKER METER", tw, font_reg);
-    // legend for the per-channel figures
-    label("bandwidth", [tx, outer[1] / 2 - 8.6], 1.5, font_reg, "right");
-    label("full-scale light", [tx, outer[1] / 2 - 10.8], 1.5, font_reg, "right");
+    // legend at the right end of the row
+    lx = tp_x[5] + tp_pitch * 0.75;
+    for (k = [0 : 2]) translate([lx, 0.01, tp_z - 4.2 - [0, 2.6, 5.0][k]]) rotate([90, 0, 0]) linear_extrude(label_h)
+        text(["range", "bandwidth", "full scale"][k], size = 1.5, font = font_reg, halign = "left", valign = "center");
 }
 
 // ------------------------------------------------------------ showcase
@@ -328,7 +339,8 @@ module showcase() {
     translate([B0[0], B0[1], lz - board_gap - board[2]]) color("#2f6f3e") cube(board);
     for (q = sensors) translate([L(q)[0], L(q)[1], lz - board_gap]) bpw34();
     // test points
-    for (t = tps) translate([L(t)[0], L(t)[1], lz + lid_t]) tp_loop(t[2] == "GND" ? "#111" : "#c62828");
+    color("#f2f2f2") box_labels();
+    for (i = [0 : 5]) translate([tp_x[i], 0, tp_z]) rotate([90, 0, 0]) tp_loop(tp_names[i] == "GND" ? "#111" : "#c62828");
     // sensor door slid back toward the -x edge
     color("#333") translate([-sensor_open[0] - 6, sensor_at[1] - lip, lz + lid_t]) sensor_door();
 }
@@ -339,15 +351,18 @@ else if (part == "lid") lid();
 else if (part == "sensor_door") sensor_door();
 else if (part == "battery_door") battery_door();
 else if (part == "labels") labels();
+else if (part == "box_labels") box_labels();
 else if (part == "lid_preview") { color("#2b2b2b") lid(); color("white") labels(); }
 else if (part == "showcase") showcase();
 else if (part == "assembled") {
     color("#2b2b2b") box();
+    color("white") box_labels();
     translate([0, 0, outer[2]]) { color("#2b2b2b") lid(); color("white") labels(); }
     color("#3a3a3a") translate([0.3, sensor_at[1] - lip, outer[2] + lid_t]) sensor_door();
 }
 else {
     color("#2b2b2b") box();
+    color("white") box_labels();
     translate([0, outer[1] + 14, 2]) { color("#2b2b2b") lid(); color("white") labels(); }
     translate([outer[0] + 12, 0, 0]) color("#3a3a3a") battery_door();
     translate([0, -22, 0]) color("#3a3a3a") sensor_door();

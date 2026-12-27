@@ -32,7 +32,12 @@ for i, r in enumerate("fghij"):
     ROWS[r] = 21.59 - i * P
 ROWS.update({"B+": 6.35, "B-": 3.81})
 COL_A, COL_K, COL_B = 14, 16, 18
-TP_TOP, TP_BOT = 50.8 + 3.0, -3.0   # test points in the lid, just past the board edges
+# Test points sit in the enclosure's front side wall, 9 mm in front of the
+# board's lower edge, at these x positions (board coordinates; matches tp_x in
+# enclosure/flicker-meter.scad).
+TP_Y = -9.0
+TP_XS = [13.15 + 11.0 * i for i in range(6)]
+TP_NAMES = ["GND", "CH1", "CH2", "CH3", "CH4", "GND"]
 
 
 def h(col, row):
@@ -123,9 +128,7 @@ def photodiode(acol, row, name):
 def test_point(x, y, label, color):
     ax.add_patch(Circle((x, y), 1.6, fc=color, ec="black", lw=1, zorder=8))
     ax.add_patch(Circle((x, y), 0.7, fc="white", ec="black", lw=0.5, zorder=9))
-    top = y > 25
-    ax.text(x, y + (2.2 if top else -2.2), label, ha="center", va="bottom" if top else "top", fontsize=8,
-            fontweight="bold", zorder=9)
+    ax.text(x, y - 2.4, label, ha="center", va="top", fontsize=8, fontweight="bold", zorder=9)
 
 
 # --- supply ---------------------------------------------------------------------------
@@ -147,34 +150,38 @@ wire(h(30, "T+"), h(30, "B+"), RED, via=(h(30, "T+")[0] + 2.6, 25.4))
 wire(h(29, "T-"), h(29, "B-"), BLK, via=(h(29, "T-")[0] + 4.2, 25.4))
 
 # --- sensors and channels ---------------------------------------------------------------------
-tdx = P / 2
-for acol, row, name, rname, val, rrow, rail, trow, tpy, chan, wc in (
-        (COL_A, "c", "D1", "R2", "1k", "a", "T-", "b", TP_TOP, "CH1", YEL),
-        (COL_B, "e", "D2", "R3", "10k", "a", "T-", "b", TP_TOP, "CH2", BLU),
-        (COL_A, "f", "D3", "R4", "100k", "j", "B-", "i", TP_BOT, "CH3", GRN),
-        (COL_B, "h", "D4", "R5", "1M", "j", "B-", "i", TP_BOT, "CH4", PUR)):
+ax.plot([-6, 87.3], [TP_Y, TP_Y], color="#777", lw=7, alpha=0.45, solid_capstyle="round", zorder=2)
+ax.text(87.8, TP_Y, "front wall\nof the box", fontsize=7, color="#444", va="center")
+for acol, row, name, rname, val, rrow, rail, trow, ti, dx, wc in (
+        (COL_A, "c", "D1", "R2", "1k", "a", "T-", "b", 1, -1.27, YEL),
+        (COL_B, "e", "D2", "R3", "10k", "a", "T-", "b", 2, 1.6, BLU),
+        (COL_A, "f", "D3", "R4", "100k", "j", "B-", "i", 3, 1.27, GRN),
+        (COL_B, "h", "D4", "R5", "1M", "j", "B-", "i", 4, 0.9, PUR)):
     photodiode(acol, row, name)
     resistor(h(acol, rrow), h(acol, rail), rname, val, label_dx=-1.4)
-    wire(h(acol, trow), (h(acol, trow)[0] + tdx, tpy + (-1.6 if tpy > 25 else 1.6)), wc)
-    test_point(h(acol, trow)[0] + tdx, tpy, chan, "#d33")
+    p0 = h(acol, trow)
+    x1 = p0[0] + dx
+    end = (TP_XS[ti], TP_Y + 1.6)
+    ax.plot([p0[0], x1, x1, end[0]], [p0[1], p0[1] - 0.8, -2.0 - 0.8 * ti, end[1]], color=wc, lw=3,
+            solid_capstyle="round", solid_joinstyle="round", zorder=5)
+    dot(p0, wc)
+    dot(end, wc)
+for i, n in enumerate(TP_NAMES):
+    test_point(TP_XS[i], TP_Y, n, "#222" if n == "GND" else "#d33")
 wire(h(COL_K, "a"), h(COL_K, "T+"), RED)       # upper cathodes (D1, D2) to +9 V
 wire(h(COL_K, "j"), h(COL_K, "B+"), RED)       # lower cathodes (D3, D4) to +9 V
-gx_top = h(COL_A, "a")[0] - 10.16 + tdx
-wire(h(10, "T-"), (gx_top, TP_TOP - 1.6), BLK)
-test_point(gx_top, TP_TOP, "GND", "#222")
-gx_bot = h(COL_B, "a")[0] + 10.16 + tdx
-wire(h(22, "B-"), (gx_bot, TP_BOT + 1.6), BLK)
-test_point(gx_bot, TP_BOT, "GND", "#222")
+wire(h(6, "B-"), (TP_XS[0], TP_Y + 1.6), BLK)
+wire(h(27, "B-"), (TP_XS[5], TP_Y + 1.6), BLK)
 
 ax.set_xlim(-14, 92)
-ax.set_ylim(-30, 66)
+ax.set_ylim(-34, 66)
 ax.set_title("Four-channel photodiode flicker meter: wiring on an Adafruit Perma-Proto half-size (top view, parts side)", fontsize=12)
-ax.text(-13, -9,
+ax.text(-13, -16,
         "Four channels, all live: each photodiode's anode strip is that channel's node, with its load resistor to the - rail and a wire to its red test point.\n"
         "Upper half: D1 (row c) feeds CH1 through 1 k, D2 (row e) feeds CH2 through 10 k. Lower half: D3 (row f) feeds CH3 through 100 k, D4 (row h) feeds CH4 through 1 M.\n"
         "All cathodes (K, the leg by the marked corner) are in column 16; a short red jumper takes each half's column 16 to its + rail.\n"
         "Red and black jumpers at columns 29-30 join the top and bottom rails, which are separate on this board.\n"
-        "Test points snap into the lid just past the board edges (GND, CH1, CH2 at the top; CH3, CH4, GND at the bottom); solder ~5 cm wires to them before closing up.\n"
+        "Test points snap into the box's front wall, in a row GND, CH1, CH2, CH3, CH4, GND; solder ~6 cm wires from them to the board (the drawn routes are only a guide).\n"
         "Wire colours: red +9 V, black GND, yellow CH1, blue CH2, green CH3, purple CH4. Lay resistors flat: everything must stay under 3.2 mm except in the dashed relief zone.",
         fontsize=8, va="top")
 fig.savefig(HERE / "perfboard.png", dpi=150, bbox_inches="tight")
