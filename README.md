@@ -16,7 +16,7 @@ duty cycle, ripple, steps in a fade.
 - 3D-printed enclosure with a slide-off sensor cover (closed = dark
   reference), a battery behind a removable door, and a 1/4"-20 tripod mount.
 
-![Lid](enclosure/renders/lid-3d.png)
+![Assembled](enclosure/renders/assembled.png)
 
 ## How it works
 
@@ -81,8 +81,9 @@ Resistors, capacitors, battery and board are common: use what you have. Any
 ### Amazon or a hardware store
 
 - 1/4"-20 hex nut (tripod mount)
-- 6 × M3 × 8 mm pan-head screws (4 for the lid, 2 to hang the board), ideally
-  self-tapping for plastic
+- 4 × M3 × 8 mm countersunk (flat-head) screws for the lid, which sit flush
+- 2 × M3 × 6 mm pan-head screws to hang the board from the lid standoffs
+  (self-tapping screws for plastic work best for both)
 - 22 AWG solid hookup wire in a few colours
 - Optional: copper foil tape with conductive adhesive, to line the box as a
   shield (connect it to GND). Usually unnecessary: the meter runs on a battery
@@ -130,7 +131,16 @@ them).
 ![Exploded view](enclosure/renders/overview.png)
 
 `enclosure/flicker-meter.scad` (OpenSCAD) is fully parametric; the STLs in
-`enclosure/stl/` are exported from it with the defaults.
+`enclosure/stl/` are exported from it with the defaults. Rounded corners and
+soft chamfers, flush countersunk lid screws, and a low plinth that carries the
+sensor door. The lid reads "BPW34 FLICKER METER" and labels every contact
+with its channel and range.
+
+The labels use TeX Gyre Heros, a free Helvetica clone, bundled in
+`enclosure/fonts/` under the GUST Font License so the model renders the same
+on any machine. To use real Helvetica on a Mac, set
+`font_bold = "Helvetica:style=Bold"` and `font_reg = "Helvetica"` at the top of
+the SCAD file.
 
 | Part | File | Notes |
 |---|---|---|
@@ -144,6 +154,7 @@ Print in black PLA, 0.2 mm layers, 3 walls, 20 % infill. No supports should be
 needed except possibly under the tripod nut pocket.
 
 ![Battery door](enclosure/renders/box-bottom-battery-door.png)
+![Battery door, outside](enclosure/renders/battery-door.png)
 ![Tripod mount](enclosure/renders/tripod-mount.png)
 
 **Before printing, check against your parts:** board size and mounting-hole
@@ -156,10 +167,11 @@ positions (`board`, `board_holes`), the test-point hole (`tp_hole`, 1.6 mm snap 
    four test points and the battery snap.
 3. Push the six test points into the lid from the top (red at CH1–CH4, black
    at the two GNDs) and solder their wires.
-4. Screw the board to the lid standoffs (M3 × 8) so the photodiodes sit under
+4. Screw the board to the lid standoffs (M3 × 6) so the photodiodes sit under
    the four sensor windows.
 5. Clip the battery in, lay it in the floor bay and slide the battery door shut.
-6. Screw the lid onto the box (M3 × 8, four corners). Slide the sensor door on.
+6. Screw the lid onto the box (M3 × 8 countersunk, four corners). Slide the
+   sensor door on.
 
 ## Using it
 
