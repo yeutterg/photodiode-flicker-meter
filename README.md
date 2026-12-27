@@ -64,7 +64,7 @@ You need these plus a soldering iron, some solder and a 3D printer.
 | 5 | Photodiode (1 spare) | Vishay BPW34 | [751-1015-ND](https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/BPW34/1681149) | $1.37 |
 | 4 | Test point, red (CH1–CH4) | Keystone 5010 | [36-5010-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5010/255332) | $0.29 |
 | 2 | Test point, black (GND) | Keystone 5011 | [36-5011-ND](https://www.digikey.com/en/products/detail/keystone-electronics/5011/255333) | $0.28 |
-| 1 | 9 V alkaline battery | Energizer EN22 | [EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825) | $2.58 |
+| 1 | 9 V alkaline battery (6LF22) | Panasonic 6LF22XWA/B (or Energizer EN22) | 11-6LF22XWA/B-ND ([EN22](https://www.digikey.com/en/products/detail/energizer-battery-company/EN22/704825)) | ~$2–3 |
 | 1 | 9 V battery snap | Keystone 233 | [36-233-ND](https://www.digikey.com/en/products/detail/keystone-electronics/233/68726) | $0.69 |
 | 1 | Resistor 100 Ω, ¼ W 1 % | Yageo MFR-25FBF52-100R | 100XBK-ND | $0.10 |
 | 1 | Resistor 1 kΩ, ¼ W 1 % | Yageo MFR-25FBF52-1K (or TE LR1F1K0) | 1.00KXBK-ND (A105951CT-ND) | $0.10 |
