@@ -1,0 +1,19 @@
+partdown 3
+part "9 V battery" {
+  material "Steel"
+  bought
+  designation "Panasonic 6LF22XWA/B"
+  mass 46 g
+  color "#c27a3f"
+  // Copper shows at the terminal end
+  sketch can_plan on yz(17.5 mm) { outline = rect(26.5 mm, 17.5 mm, center: [33.35 mm, 10.28 mm], corner: 2 mm) }
+  can = extrude(can_plan, 46 mm)
+  // Black sleeve over the other two thirds
+  sketch band_plan on yz(17.45 mm) { outline = rect(26.6 mm, 17.55 mm, center: [33.35 mm, 10.28 mm], corner: 2 mm) }
+  band = extrude(band_plan, 30 mm)
+  color band "#0c0c0d"
+  sketch pole_plan on yz(63.45 mm) { outline = circle(d: 5.6 mm, center: [39.7 mm, 10.28 mm]) + ngon(6, across: 7.5 mm, center: [27 mm, 10.28 mm]) }
+  poles = extrude(pole_plan, 2.5 mm)
+  color poles "#c8ccd0"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

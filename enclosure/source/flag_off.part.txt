@@ -1,0 +1,14 @@
+partdown 3
+part "OFF flag" {
+  material "PLA"
+  made by print(walls: 2, infill: 100, multicolor: true, piece: "flag_off")
+  or made by print(process: "MJF"), material "PA12"
+  color "#3b8cff"
+  // Fully in view only once the shutter is home and has switched the power off
+  sketch plan on xy(27.5 mm) { outline = rect(5.8 mm, 16.4 mm, center: [17.9 mm, 37 mm], corner: 0.6 mm) }
+  tag = extrude(plan, 0.4 mm)
+  sketch word_plan on xy(27.9 mm) { outline = import("flag_off.svg") }
+  word_pocket = cut(word_plan, depth: 0.2 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(tag.bottom, at: [0, 0])
+}

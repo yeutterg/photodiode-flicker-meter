@@ -1,0 +1,20 @@
+partdown 3
+part "Power switch" {
+  material "PA6"
+  bought
+  designation "E-Switch EG1201A, knob trimmed to 1.7 mm"
+  mass 1 g
+  color "#1f2226"
+  // Stands on the board. The lid's pocket holds its flange
+  sketch body_plan on xy(22.5 mm) { outline = rect(11.1 mm, 5.8 mm, center: [26.51 mm, 42.35 mm]) }
+  case = extrude(body_plan, 4.7 mm)
+  sketch flange_plan on xy(27.2 mm) { outline = rect(11.5 mm, 5.8 mm, center: [26.51 mm, 42.35 mm]) + rect(19 mm, 5.3 mm, center: [26.51 mm, 42.35 mm]) - circle(d: 2.3 mm, center: [18.76 mm, 42.35 mm]) - circle(d: 2.3 mm, center: [34.26 mm, 42.35 mm]) }
+  flange = extrude(flange_plan, 0.3 mm)
+  sketch window_plan on xy(27.5 mm) { outline = rect(6.1 mm, 3.1 mm, center: [26.51 mm, 42.35 mm]) }
+  window = cut(window_plan, depth: 1.5 mm)
+  // Two of its three lugs go into the board. Their outer edges are filed, which also brings them closer together
+  sketch lug_plan on xy(22.6 mm) { outline = rect(0.85 mm, 0.4 mm, center: [23.69 mm, 42.35 mm]) + rect(0.85 mm, 0.4 mm, center: [26.33 mm, 42.35 mm]) }
+  lugs = extrude(lug_plan, 2.6 mm, down: true)
+  color lugs "#c8ccd0"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

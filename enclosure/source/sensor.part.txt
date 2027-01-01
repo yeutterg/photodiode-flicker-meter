@@ -1,0 +1,18 @@
+partdown 3
+part "Light sensor" {
+  material "PA6"
+  bought
+  designation "Vishay BPW34"
+  mass 0.1 g
+  color "#23262b"
+  // From Vishay's drawing. It stands on its legs, 3.2 mm tall. The cathode is toward +X
+  sketch plan on xy(1.2 mm) { outline = rect(4.65 mm, 4.3 mm) }
+  case = extrude(plan, 2 mm)
+  sketch legs_plan on xy(2.44 mm) { outline = rect(0.3 mm, 0.7 mm, center: [-2.47 mm, 0]) + rect(0.3 mm, 0.7 mm, center: [2.47 mm, 0]) }
+  legs = extrude(legs_plan, 4.86 mm, down: true)
+  color legs "#c8ccd0"
+  sketch cell_plan on xy(3.04 mm) { outline = rect(3 mm, 3 mm) }
+  cell = extrude(cell_plan, 0.2 mm)
+  color cell "#6a5ad0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

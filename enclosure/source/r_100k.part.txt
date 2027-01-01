@@ -1,0 +1,20 @@
+partdown 3
+part "100 kΩ resistor" {
+  material "PA6"
+  bought
+  designation "100 kΩ, 1/4 W, 1%"
+  mass 0.3 g
+  color "#7fb3d5"
+  param span = 10.16 mm "Hole spacing"
+  // A full-size quarter-watt body, 2.5 x 7 mm, lying on the board
+  frame middle = place(origin: [0, 0, 1.27 mm], z: [1, 0, 0], x: [0, 0, 1])
+  sketch body_plan on middle { outline = circle(d: 2.5 mm) }
+  case = extrude(body_plan, 7 mm, both: true)
+  sketch lead_plan on middle { outline = circle(d: 0.6 mm) }
+  lead = extrude(lead_plan, span + 0.6 mm, both: true)
+  color lead "#c8ccd0"
+  sketch leg_plan on xy(1.5 mm) { outline = circle(d: 0.6 mm, center: [0 mm - span / 2, 0]) + circle(d: 0.6 mm, center: [span / 2, 0]) }
+  legs = extrude(leg_plan, 3.92 mm, down: true)
+  color legs "#c8ccd0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

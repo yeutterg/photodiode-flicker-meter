@@ -1,0 +1,11 @@
+partdown 3
+part "Pink door graphics" {
+  material "PLA"
+  made by print(walls: 3, infill: 40, multicolor: true, piece: "battery_door")
+  or made by print(process: "MJF"), material "PA12"
+  color "#e8398b"
+  frame outside = place(origin: [0, 0, 0.3 mm], z: [0, 0, -1], x: [1, 0, 0])
+  sketch art_plan on outside { outline = move(import("door_pink.svg"), by: [0, -72 mm]) }
+  art = extrude(art_plan, 0.4 mm, down: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

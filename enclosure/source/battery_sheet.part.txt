@@ -1,0 +1,13 @@
+partdown 3
+part "Insulating sheet" {
+  material "PLA"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "MJF"), material "PA12"
+  color "#0a0a0b"
+  param thick = 0.6 mm "Thickness"
+  // Keeps the battery's metal can off the solder. Printed flat on its own, so it can't sag like a bridge would
+  sketch plan on xy(19.15 mm) { outline = rect(49.6 mm, 31.2 mm, center: [40.1 mm, 33.1 mm], corner: 1 mm) - circle(d: 2.2 mm, center: [22 mm, 47.7 mm]) - circle(d: 2.2 mm, center: [58 mm, 47.7 mm]) }
+  sheet = extrude(plan, thick)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(sheet.bottom, at: [0, 0])
+}

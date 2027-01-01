@@ -1,0 +1,13 @@
+partdown 3
+part "Case screw" {
+  material "304 stainless"
+  bought
+  designation "M3 x 25 countersunk"
+  color "#b9bdc2"
+  // Head at the bottom, tip up
+  sketch half on xz { outline = polygon([[0, 0], [2.9 mm, 0], [2.9 mm, 0.2 mm], [1.5 mm, 1.6 mm], [1.5 mm, 24.5 mm], [1 mm, 25 mm], [0, 25 mm]]) }
+  screw = revolve(half, axis: y)
+  sketch socket_plan on screw.bottom { outline = ngon(6, across: 2 mm) }
+  socket = cut(socket_plan, depth: 1.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

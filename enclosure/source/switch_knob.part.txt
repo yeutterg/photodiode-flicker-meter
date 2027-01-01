@@ -1,0 +1,13 @@
+partdown 3
+part "Switch knob" {
+  material "PA6"
+  bought
+  designation ""
+  color "#2a2e33"
+  // Drawn on. It slides 3 mm to the right for off
+  sketch knob_plan on xy(26.05 mm) { outline = rect(3 mm, 3 mm, center: [25.01 mm, 42.35 mm]) }
+  knob = extrude(knob_plan, 3.15 mm)
+  tip = chamfer(edges(knob.top, knob.sides), 0.2 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame slide = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 0, -1])
+}

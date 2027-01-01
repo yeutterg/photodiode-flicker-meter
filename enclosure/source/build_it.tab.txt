@@ -1,0 +1,838 @@
+{
+ "title": "Build it",
+ "about": "Print it, wire it, check it and put it together",
+ "show": "build",
+ "format": "4.163",
+ "before": [
+  {
+   "title": "Check which holes are joined",
+   "note": "Lay the board with row A toward you and column 1 on the left.\nSet a multimeter to beep.\nA1 to E1 should beep. F1 to J1 should beep. E1 to F1 should not.\nFront rails: − is the inner one, beside row A. Back rails: + is the inner one, beside row J.\nThe front rails should not beep to the back rails.",
+   "do": {
+    "tool": "hand",
+    "scrap": [
+     "81 mm",
+     "51 mm",
+     "1.6 mm",
+     "#f2f3f4"
+    ],
+    "on": "all"
+   }
+  },
+  {
+   "title": "Try the lid, door and switch first",
+   "note": "Print the lid, both flags and the sliding door before the rest.\nThe clicks and springs haven't been tested in a real print.\nSlide the door both ways. It should click at each end and not jam.",
+   "do": {
+    "tool": "dry_fit",
+    "scrap": [
+     "89 mm",
+     "56 mm",
+     "4 mm",
+     "#0a0a0b"
+    ],
+    "on": "all"
+   }
+  }
+ ],
+ "buy": [
+  {
+   "name": "{material} filament, black",
+   "parts": [
+    "box.part",
+    "lid.part",
+    "shutter.part",
+    "front_panel.part",
+    "battery_door.part",
+    "battery_sheet.part",
+    "sensor_spacer.part",
+    "flag_off_word.part",
+    "flag_on_word.part"
+   ],
+   "note": "About {parts.mass as mass} plus the color-change waste",
+   "count": 1,
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, white",
+   "parts": [
+    "lid_lettering.part",
+    "panel_lettering.part",
+    "door_white.part"
+   ],
+   "note": "About {parts.mass as mass} plus the color-change waste",
+   "count": 1,
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, yellow",
+   "parts": [
+    "lid_stripes.part",
+    "panel_rules.part",
+    "door_yellow.part",
+    "flag_on.part"
+   ],
+   "note": "About {parts.mass as mass} plus the color-change waste",
+   "count": 1,
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, pink",
+   "parts": [
+    "lid_stripes_pink.part",
+    "panel_rule_pink.part",
+    "door_pink.part"
+   ],
+   "note": "About {parts.mass as mass} plus the color-change waste",
+   "count": 1,
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, blue",
+   "parts": [
+    "lid_stripes_teal.part",
+    "panel_rule_teal.part",
+    "door_blue.part",
+    "flag_off.part"
+   ],
+   "note": "About {parts.mass as mass} plus the color-change waste",
+   "count": 1,
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "30 AWG insulated solid wire",
+   "note": "Wire-wrap wire, about 0.5 m. Thicker wire won't fit under the board.",
+   "count": 1
+  },
+  {
+   "name": "Electronics solder, 0.5 to 0.8 mm",
+   "count": 1
+  },
+  {
+   "name": "Super glue",
+   "note": "A drop for each flag",
+   "count": 1
+  },
+  {
+   "name": "Masking tape",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Soldering iron",
+  "Multimeter",
+  "Flush cutters",
+  "Wire strippers for 30 AWG",
+  "Small flat file",
+  "Hobby knife or fine saw",
+  "Small pliers",
+  "Hex key for the M3 screws",
+  "Calipers",
+  "Eye protection"
+ ],
+ "making": [
+  {
+   "parts": [
+    "lid.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the lid in five colors",
+     "note": "Open the 3MF in Creality Print, pick your K2 and a 0.2 mm layer, and give each color its spool.\nOne CFS holds four spools. For the fifth, link a second CFS or set the pink parts to white.\nFace down. Supports on for the lid only where its door track is.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "box.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the body",
+     "note": "Black, open side up, with supports on behind the front edge.\nIts battery fingers stay bent in use, and PETG holds that better than PLA.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "switch.part"
+   ],
+   "inputs": [
+    "method = buy"
+   ],
+   "mark": false,
+   "steps": [
+    {
+     "title": "Clip one lug and file the others",
+     "note": "Clip off one end lug, flush. Wear eye protection.\nSlide the knob away from that end. The two lugs left should beep together. With the knob at the other end, they shouldn't.\nFile about 0.35 mm off the outer edge of each, until both drop into G7 and G8.",
+     "do": [
+      {
+       "tool": "wire_cutters",
+       "does": "nothing",
+       "on": "lugs"
+      },
+      {
+       "tool": "file",
+       "does": "nothing",
+       "on": "lugs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "parts": [
+    "switch_knob.part"
+   ],
+   "inputs": [
+    "method = buy"
+   ],
+   "mark": false,
+   "steps": [
+    {
+     "title": "Shorten the switch knob",
+     "note": "Cut the knob so 1.7 mm stands above the metal plate.\nAnything from 1.5 to 1.8 mm is fine. Smooth the top.",
+     "do": {
+      "tool": "jewelers_saw",
+      "does": "nothing",
+      "on": "all"
+     }
+    }
+   ]
+  }
+ ],
+ "flexible": [
+  "shutter",
+  "battery_door",
+  "battery_snap",
+  "battery",
+  "power_switch",
+  "switch_knob",
+  "point_channel",
+  "point_gnd"
+ ],
+ "steps": [
+  {
+   "title": "Solder the five resistors",
+   "note": "Measure each one first, since the color bands are easy to misread.\n1 kΩ: J13 to back − rail, column 15\n1 MΩ: J18 to back − rail, column 20\n10 kΩ: C9 to C13\n100 kΩ: C14 to C18\n100 Ω: J8 to back + rail, column 11\nLay them flat. Wear eye protection when you clip legs.",
+   "moves": [
+    {
+     "add": [
+      "r_1k",
+      "r_1m",
+      "r_10k",
+      "r_100k",
+      "r_100"
+     ],
+     "on": "board",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "r_1k",
+     "r_1m",
+     "r_10k",
+     "r_100k",
+     "r_100"
+    ],
+    "on": "board",
+    "trim": true
+   }
+  },
+  {
+   "title": "Find each sensor's cathode",
+   "note": "Use the meter's diode setting, and shade the sensor.\nWhen it shows about 0.4 to 0.7 V, the black lead is on the cathode.\nMark that side with a pen.",
+   "show": [
+    "sensor"
+   ]
+  },
+  {
+   "title": "Solder the four sensors",
+   "note": "Lay the spacer on the board and stand the sensors on it.\nCH1: row F, cathode in 15, other leg in 13\nCH2: row E, cathode in 15, other leg in 13\nCH3: row E, cathode in 16, other leg in 18\nCH4: row F, cathode in 16, other leg in 18\nSolder one leg of each, check that they sit level, then do the rest.",
+   "moves": [
+    {
+     "add": "sensor_spacer",
+     "on": "board",
+     "from": "+z"
+    },
+    {
+     "add": "sensor",
+     "on": "board",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "sensor"
+    ],
+    "on": "board",
+    "trim": true
+   }
+  },
+  {
+   "title": "Solder the two capacitors",
+   "note": "The 10 µF can must be no more than 5 mm across. It can burst if it's backwards.\n10 µF: long leg in the back + rail, striped side in the back − rail, both at column 7. Lay it flat toward column 1.\n100 nF: back + and − rails at column 24, either way round. Fold it flat toward column 30.",
+   "moves": [
+    {
+     "add": [
+      "c_10u",
+      "c_100n"
+     ],
+     "on": "board",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "c_10u",
+     "c_100n"
+    ],
+    "on": "board",
+    "trim": true
+   }
+  },
+  {
+   "title": "Solder the six test points",
+   "note": "Spread each one's two legs to fit neighboring holes in row A.\nBlack: 2 and 3, and 27 and 28\nRed: 7 and 8, 12 and 13, 17 and 18, 22 and 23\nTurn the loops to face the front. Use the label plate to line them up, then lift it off.",
+   "moves": [
+    {
+     "add": [
+      "point_gnd",
+      "point_channel"
+     ],
+     "on": "board",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "point_gnd",
+     "point_channel"
+    ],
+    "on": "board",
+    "trim": true
+   }
+  },
+  {
+   "title": "Add the signal links",
+   "note": "Work underneath, where column 1 is now on the right.\nKeep the wires flat and side by side, never crossed on top of each other.\nCH1: I13 to B8\nCH4: I18 to B23\nCH2 and CH3 need no link.",
+   "wires": [
+    {
+     "color": "#f0c020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "38.98 mm",
+      "47.43 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "26.28 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#f2f2f2",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "51.68 mm",
+      "47.43 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "64.38 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the supply links",
+   "note": "These carry +9 V.\nI15 to I16\nD15 to D16\nH16 to C16\nJ16 to back + rail, column 16\nLeave the front + rail empty.",
+   "wires": [
+    {
+     "color": "#d03030",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "44.06 mm",
+      "47.43 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "46.6 mm",
+      "47.43 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#d03030",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "44.06 mm",
+      "29.65 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "46.6 mm",
+      "29.65 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#d03030",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "46.6 mm",
+      "44.89 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "46.6 mm",
+      "27.11 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#d03030",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "46.6 mm",
+      "49.97 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "46.6 mm",
+      "55.05 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the ground links",
+   "note": "From row B to the front − rail (the inner one) at columns 3, 9, 14 and 28.\nThen join the front − rail to the back − rail at column 30.",
+   "wires": [
+    {
+     "color": "#202020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "13.58 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "13.58 mm",
+      "16.95 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#202020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "28.82 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "28.82 mm",
+      "16.95 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#202020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "41.52 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "41.52 mm",
+      "16.95 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#202020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "77.08 mm",
+      "24.57 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "77.08 mm",
+      "16.95 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    },
+    {
+     "color": "#202020",
+     "d": "0.6 mm",
+     "from": [
+      "board",
+      "82.16 mm",
+      "16.95 mm",
+      "20.8 mm"
+     ],
+     "to": [
+      "board",
+      "82.16 mm",
+      "57.59 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "solder",
+      "solder"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trim everything underneath",
+   "note": "Nothing may stand more than 0.9 mm below the board.\nA longer tail could press through to the battery's metal case and short it.\nWear eye protection.",
+   "do": {
+    "tool": "wire_cutters",
+    "does": "nothing",
+    "on": "board.sheet.bottom",
+    "from": "-z"
+   }
+  },
+  {
+   "title": "Clean up the prints",
+   "note": "Pull the supports out of the lid's door track and from behind the body's front edge, where the battery door slides in.\nUse pliers and wear eye protection.\nThe colors are printed in, so there's nothing to assemble here. Scrape off any stray strings.",
+   "moves": [
+    {
+     "add": [
+      "lid_stripes",
+      "lid_pink",
+      "lid_teal",
+      "lid_lettering"
+     ],
+     "on": "lid",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "panel_lettering",
+      "panel_rules",
+      "panel_rule_pink",
+      "panel_rule_teal"
+     ],
+     "on": "panel",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "door_yellow",
+      "door_pink",
+      "door_blue",
+      "door_white"
+     ],
+     "on": "battery_door",
+     "from": "-z"
+    },
+    {
+     "add": "flag_off_word",
+     "on": "flag_off",
+     "from": "+z"
+    },
+    {
+     "add": "flag_on_word",
+     "on": "flag_on",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Glue in the OFF and ON flags",
+   "note": "OFF, blue, goes in the left seat. ON, yellow, goes beside the sensor openings.\nUse one small drop each, and wipe off any extra so the door can slide.",
+   "moves": [
+    {
+     "add": "flag_off",
+     "on": "lid",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "add": "flag_on",
+     "on": "lid",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Slide the door into the lid",
+   "note": "From the left end, grip side up.\nIt should click at both ends. If it drags, clear any leftover support from the track.",
+   "moves": [
+    {
+     "add": "shutter",
+     "on": "lid",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "Drop the switch into the lid",
+   "note": "Turn the lid face down and slide the door to ON, with the yellow flag showing.\nPush the knob toward the end that the door slides in from, and face the clipped lug toward the sensor openings.\nThe knob drops into the pocket under the door.\nThe metal plate should sit flat in its seat.",
+   "moves": [
+    {
+     "add": [
+      "power_switch",
+      "switch_knob"
+     ],
+     "on": "lid",
+     "from": "-z",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Fit the board onto the lid",
+   "note": "Lay the label plate over the test points.\nLower the board in, guiding the switch's two lugs into G7 and G8.\nThe board should rest on both round posts. Tape it down.",
+   "moves": [
+    {
+     "add": "panel",
+     "on": "board",
+     "from": "+z",
+     "up": "+z"
+    },
+    {
+     "add": "board",
+     "on": "lid",
+     "from": "-z",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Solder the switch",
+   "note": "Solder the lugs at G7 and G8, and trim them to 0.9 mm.\nSlide the door both ways and check G7 to G8 with the meter.\nON should beep. OFF should not.",
+   "solder": {
+    "parts": [
+     "power_switch"
+    ],
+    "on": "board",
+    "trim": true
+   }
+  },
+  {
+   "title": "Solder on the battery snap",
+   "note": "Don't connect a battery yet.\nRed: J7. Black: back − rail, column 26.\nPoke each lead in from underneath and solder it there.",
+   "moves": [
+    {
+     "add": "battery_snap",
+     "on": "body",
+     "from": "-z"
+    }
+   ],
+   "wires": [
+    {
+     "color": "#d03030",
+     "d": "1.2 mm",
+     "from": [
+      "battery_snap",
+      "71 mm",
+      "44 mm",
+      "12 mm"
+     ],
+     "to": [
+      "board",
+      "23.74 mm",
+      "49.97 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "attached",
+      "solder"
+     ]
+    },
+    {
+     "color": "#202020",
+     "d": "1.2 mm",
+     "from": [
+      "battery_snap",
+      "71 mm",
+      "40 mm",
+      "12 mm"
+     ],
+     "to": [
+      "board",
+      "72.0 mm",
+      "57.59 mm",
+      "20.8 mm"
+     ],
+     "ends": [
+      "attached",
+      "solder"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Test for shorts before any battery",
+   "note": "Cover the sensors with black tape and slide the door to ON.\nBlack lead on GND. CH1 to CH4 should read about 1 kΩ, 10 kΩ, 100 kΩ and 1 MΩ.\nRed lead on the snap's red side, black lead on its black side. The reading should climb well past 10 kΩ.\nIf it stays near 100 Ω or less, don't connect a battery. Find the short first.\nNo channel should beep to another, or to the back + rail.",
+   "show": [
+    "board"
+   ]
+  },
+  {
+   "title": "Try it on a battery, still open",
+   "note": "Keep the bare board off anything metal. Touch the snap on the right way round the first time.\nDoor at ON: the back + rail should read about 9 V to GND.\nUncover the sensors. Each channel should rise in light and drop in shade.\nStuck near 9 V even in the dark means that sensor is backwards.\nIf anything gets warm, pull the battery. Then unplug it.",
+   "show": [
+    "board"
+   ]
+  },
+  {
+   "title": "Drop in the nut and the sheet",
+   "note": "Press the 1/4\"-20 nut down into the back pocket until it clicks.\nLay the black sheet on the two pegs, over the battery space.\nDon't leave the sheet out. It keeps the battery's metal case off the solder.",
+   "moves": [
+    {
+     "add": "tripod_nut",
+     "on": "body",
+     "from": "+z",
+     "by": "press",
+     "up": "+z"
+    },
+    {
+     "add": "battery_sheet",
+     "on": "body",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Close the case",
+   "note": "Pass the snap down through the gap at the right end of the sheet.\nRun its red lead along the back, clear of the sheet and the nut.\nLower the lid. Nothing should be pinched, and the edges should meet with no force.",
+   "moves": [
+    {
+     "add": "body",
+     "on": "lid",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Drive the two screws",
+   "note": "From underneath. They cut their own thread in the plastic.\nStop as soon as they're snug, because more will strip it.",
+   "moves": [
+    {
+     "add": "lid_screw",
+     "on": "body",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Load the battery",
+   "note": "Clip the snap on, then put the snap end in first and press the battery down and back.\nSlide the 9V door in from the front until it clicks.\nTo take it out, press the grip and slide the door toward the front.",
+   "moves": [
+    {
+     "add": "battery",
+     "on": "body",
+     "from": "-z"
+    },
+    {
+     "add": "battery_door",
+     "on": "body",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Use it",
+   "note": "Use 10× probes and DC coupling, with each ground clip on the nearest GND.\nThe contacts are for low voltage only. Never clip them to mains wiring.\nSlide the door to ON, point the sensors at the light, and use the highest channel that isn't flat at the top.\nFor a dark reading, leave it on and cover the sensors with a card.",
+   "show": [
+    "lid"
+   ]
+  }
+ ]
+}

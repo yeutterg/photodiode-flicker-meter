@@ -1,0 +1,13 @@
+partdown 3
+part "Plate accent CH3" {
+  material "PLA"
+  made by print(walls: 3, infill: 100, multicolor: true, piece: "panel")
+  or made by print(process: "MJF"), material "PA12"
+  color "#3b8cff"
+  sketch text_plan on xy(25.72 mm) {
+    words = move(import("panel_ch3.svg"), by: [-1.27 mm, 0 mm])
+    outline = words + rect(9.6 mm, 0.7 mm, center: [50.41 mm, 15.4 mm])
+  }
+  letters = extrude(text_plan, 0.6 mm, down: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

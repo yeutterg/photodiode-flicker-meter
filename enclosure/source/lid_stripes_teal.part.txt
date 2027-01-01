@@ -1,0 +1,14 @@
+partdown 3
+part "Blue stripe" {
+  material "PLA"
+  made by print(walls: 3, infill: 20, multicolor: true, piece: "lid")
+  or made by print(process: "MJF"), material "PA12"
+  color "#3b8cff"
+  // Dashes that grow to a solid bar, like a dimmer's duty cycle rising. CH3 has the same color here and on the front
+  sketch stripe_plan on xy(30.2 mm) {
+    label = import("lid_ch3.svg")
+    outline = label + polygon([[32.74 mm, 53.37 mm], [49.95 mm, 53.37 mm], [50.27 mm, 54.91 mm], [33.07 mm, 54.91 mm]]) + polygon([[27.26 mm, 53.37 mm], [32.09 mm, 53.37 mm], [32.42 mm, 54.91 mm], [27.58 mm, 54.91 mm]]) + polygon([[23.26 mm, 53.37 mm], [26.42 mm, 53.37 mm], [26.74 mm, 54.91 mm], [23.58 mm, 54.91 mm]]) + polygon([[19.91 mm, 53.37 mm], [22.14 mm, 53.37 mm], [22.47 mm, 54.91 mm], [20.23 mm, 54.91 mm]]) + polygon([[16.84 mm, 53.37 mm], [18.42 mm, 53.37 mm], [18.75 mm, 54.91 mm], [17.16 mm, 54.91 mm]]) + polygon([[13.86 mm, 53.37 mm], [14.98 mm, 53.37 mm], [15.30 mm, 54.91 mm], [14.19 mm, 54.91 mm]]) + polygon([[10.75 mm, 53.37 mm], [11.54 mm, 53.37 mm], [11.86 mm, 54.91 mm], [11.07 mm, 54.91 mm]]) + polygon([[7.40 mm, 53.37 mm], [7.96 mm, 53.37 mm], [8.28 mm, 54.91 mm], [7.73 mm, 54.91 mm]]) + polygon([[71.6 mm, 33.9 mm], [72.70 mm, 33.9 mm], [73.16 mm, 36.50 mm], [72.06 mm, 36.50 mm]])
+  }
+  stripes = extrude(stripe_plan, 0.6 mm, down: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
