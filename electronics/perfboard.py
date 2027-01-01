@@ -1,17 +1,10 @@
-"""Draw the wiring on an Adafruit Perma-Proto half-size board (top view).
+"""Draw the wiring on an Adafruit Perma-Proto half-size board, both sides.
 
     uv run --with matplotlib python3 perfboard.py  ->  perfboard.png, perfboard.svg
 
-The Perma-Proto is laid out like a half-size breadboard: 30 numbered columns;
-holes a-e of one column are joined, f-j likewise; a +/- rail pair runs along
-each long edge. Top and bottom rails are NOT joined (a jumper does that here).
-Coordinates match enclosure/flicker-meter.scad. Four photodiodes sit in a
-tight cluster: anodes in columns 14 and 18, all cathodes in column 16. Each
-BPW34 lies across two columns (its legs are 5.1 mm apart):
-  D1 row c -> CH1 (1 k), D2 row e -> CH2 (10 k)    upper half
-  D3 row f -> CH3 (100 k), D4 row h -> CH4 (1 M)   lower half
-Upper and lower columns are separate strips, so column 14 top is CH1 and
-column 14 bottom is CH3, and so on.
+Every hole comes from layout.py, which check_wiring.py compares with the
+schematic. The top picture is the parts side. The bottom one is the same board
+turned over left to right, so column 1 is on the right, with the wire links.
 """
 import pathlib
 
@@ -19,179 +12,193 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+
+from layout import BOARD, LINKS, MOUNTS, PARTS, P, X0, Y, xy
 
 HERE = pathlib.Path(__file__).parent
-P = 2.54
-X0 = 3.5
-# 0.1" grid; rows e and f are 0.3" apart across the centre gap.
-ROWS = {"T-": 46.99, "T+": 44.45}
-for i, r in enumerate("abcde"):
-    ROWS[r] = 39.37 - i * P
-for i, r in enumerate("fghij"):
-    ROWS[r] = 21.59 - i * P
-ROWS.update({"B+": 6.35, "B-": 3.81})
-COL_A, COL_K, COL_B = 14, 16, 18
-# Test points sit in the enclosure's front side wall, 9 mm in front of the
-# board's lower edge, at these x positions (board coordinates; matches tp_x in
-# enclosure/flicker-meter.scad).
-TP_Y = -9.0
-TP_XS = [13.15 + 11.0 * i for i in range(6)]
-TP_NAMES = ["GND", "CH1", "CH2", "CH3", "CH4", "GND"]
+W, H = BOARD
+INK, RED, BLUE, GOLD = "#1c1d1f", "#d8433b", "#1f86c4", "#c9a24a"
+NET = {"CH1": "#d9a400", "CH2": "#e8398b", "CH3": "#2f7fe6", "CH4": "#7d8590", "GND": "#1c1d1f", "+9V": "#d62728"}
+NODE = {"D1": "CH1", "D2": "CH2", "D3": "CH3", "D4": "CH4"}
+VALUE = {"100R": "100 Ω", "1k": "1 kΩ", "10k": "10 kΩ", "100k": "100 kΩ", "1M": "1 MΩ"}
+BANDS = {  # 1 %, five bands
+    "100R": ["#7b3f00", "#111", "#111", "#111", "#7b3f00"], "1k": ["#7b3f00", "#111", "#111", "#7b3f00", "#7b3f00"],
+    "10k": ["#7b3f00", "#111", "#111", "#d00", "#7b3f00"], "100k": ["#7b3f00", "#111", "#111", "#f80", "#7b3f00"],
+    "1M": ["#7b3f00", "#111", "#111", "#ee0", "#7b3f00"]}
+
+plt.rcParams["svg.hashsalt"] = "flicker-meter"  # the same SVG every run
+fig, (top, under) = plt.subplots(2, 1, figsize=(15, 21.5))
 
 
-def h(col, row):
-    return (X0 + (col - 1) * P, ROWS[row])
+def board(ax, flip, title):
+    """Draw the bare board and return a function from a hole to its place."""
+    sx = (lambda x: W - x) if flip else (lambda x: x)
+    at = lambda hole: (sx(xy(hole)[0]), xy(hole)[1])
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title(title, fontsize=14, fontweight="bold", loc="left")
+    ax.add_patch(FancyBboxPatch((0, 0), W, H, boxstyle="round,pad=0,rounding_size=2.5", fc="#f4f5f6", ec="#8b9097", lw=1.5))
+    for x, y in MOUNTS:
+        ax.add_patch(Circle((sx(x), y), 1.6, fc="white", ec="#8b9097"))
+    for rail, line in (("f+", -1.75), ("f-", 1.75), ("b+", -1.75), ("b-", 1.75)):
+        colour = RED if rail[1] == "+" else BLUE
+        y = Y[rail]
+        ax.plot([2.6, W - 2.6], [y + line] * 2, color=colour, lw=1.6)
+        ax.plot([sx(X0), sx(X0 + 29 * P)], [y, y], color=colour, lw=7, alpha=0.18, solid_capstyle="round")
+        for x in (1.5, W - 1.5):
+            ax.text(x, y, {"+": "+", "-": "−"}[rail[1]], color=colour, fontsize=14, fontweight="bold", ha="center", va="center")
+    for col in range(1, 31):
+        x = sx(X0 + (col - 1) * P)
+        for a, b in ("AE", "FJ"):
+            ax.plot([x, x], [Y[a], Y[b]], color=GOLD, lw=6, alpha=0.28, solid_capstyle="round")
+        for row in Y:
+            ax.add_patch(Circle((x, Y[row]), 0.5, fc="white", ec=GOLD, lw=2.6))
+        for y in (Y["J"] + 1.55, Y["A"] - 1.55):
+            ax.text(x, y, str(col), ha="center", va="center", fontsize=7, color=INK)
+    for row in "ABCDEFGHIJ":
+        for x in (W - 1.5,) if flip else (1.5, W - 1.5):  # the ground link runs along the other edge
+            ax.text(x, Y[row], row, ha="center", va="center", fontsize=8, color=INK)
+    return at
 
 
-RED, BLK, YEL, BLU, GRN, PUR = "#d62728", "#222222", "#e6b800", "#1f77b4", "#2ca02c", "#9467bd"
-fig, ax = plt.subplots(figsize=(15, 10.5))
-ax.set_aspect("equal")
-ax.axis("off")
-
-# --- board -------------------------------------------------------------------
-ax.add_patch(FancyBboxPatch((0, 0), 81.3, 50.8, boxstyle="round,pad=0,rounding_size=2", fc="#2f6f3e", ec="#1d4a28", lw=2))
-for mx in (3.8, 77.5):
-    ax.add_patch(Circle((mx, 25.4), 1.6, fc="white", ec="#999"))
-for r, c in (("T-", "#3a7bd5"), ("T+", "#e05555"), ("B+", "#e05555"), ("B-", "#3a7bd5")):
-    ax.plot([X0 - 1, X0 + 29 * P + 1], [ROWS[r]] * 2, color=c, lw=6, alpha=0.35, solid_capstyle="round")
-    ax.text(X0 - 2.6, ROWS[r], r[1], color=c, fontsize=12, fontweight="bold", ha="center", va="center")
-for col in range(1, 31):
-    x = h(col, "a")[0]
-    for grp in ("abcde", "fghij"):
-        ax.plot([x, x], [ROWS[grp[0]], ROWS[grp[-1]]], color="#c8a24a", lw=4, alpha=0.35)
-    for r in ROWS:
-        ax.add_patch(Circle(h(col, r), 0.42, fc="#d9c27a", ec="#8a7330", lw=0.5))
-for col in (1, 5, 10, 15, 20, 24, 30):
-    ax.text(h(col, "a")[0], 41.2, str(col), ha="center", fontsize=7, color="white")
-for r in "abcdefghij":
-    ax.text(X0 - 2.2, ROWS[r], r, ha="center", va="center", fontsize=7, color="white")
-
-# --- enclosure outline features (dashed): lid windows and test points ----------
-def dashed_rect(cx, cy, w, hh, text, color="white"):
-    ax.add_patch(Rectangle((cx - w / 2, cy - hh / 2), w, hh, fill=False, ec=color, ls="--", lw=1.0, zorder=3))
-    if text:
-        ax.text(cx, cy + hh / 2 + 0.5, text, ha="center", va="bottom", fontsize=6.5, color=color, zorder=3)
+def leg(ax, p, z=12):
+    ax.add_patch(Circle(p, 0.5, fc="#cfd3d8", ec=INK, lw=0.8, zorder=z))
 
 
-# --- drawing helpers --------------------------------------------------------------
-def dot(p, color, z=6):
-    ax.add_patch(Circle(p, 0.55, fc=color, ec="black", lw=0.6, zorder=z))
+def tag(ax, x, y, text, colour=INK, **kw):
+    kw = {"ha": "center", "va": "center", "fontsize": 9, "fontweight": "bold", "zorder": 20, **kw}
+    ax.text(x, y, text, color=colour, bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88), **kw)
 
 
-def wire(a, b, color, z=5, via=None):
-    pts = [a] + ([via] if via else []) + [b]
-    ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, lw=3, solid_capstyle="round", zorder=z)
-    dot(a, color, z + 1)
-    dot(b, color, z + 1)
+# --- parts side ----------------------------------------------------------------------------------
+at = board(top, False, "Parts side: contacts toward you, column 1 on the left")
 
 
-BANDS = {"100R": ["#7b3f00", "#111", "#111", "#111", "#7b3f00"], "1k": ["#7b3f00", "#111", "#111", "#7b3f00", "#7b3f00"],
-         "10k": ["#7b3f00", "#111", "#111", "#d00", "#7b3f00"], "100k": ["#7b3f00", "#111", "#111", "#f80", "#7b3f00"],
-         "1M": ["#7b3f00", "#111", "#111", "#ee0", "#7b3f00"]}
-
-
-def resistor(a, b, name, value, z=7, label_dx=1.8):
-    ax.plot([a[0], b[0]], [a[1], b[1]], color="#aaa", lw=1.6, zorder=z)
-    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-    vertical = abs(a[0] - b[0]) < abs(a[1] - b[1])
-    w, hh = (1.9, 5.2) if vertical else (5.2, 1.9)
-    ax.add_patch(FancyBboxPatch((mx - w / 2, my - hh / 2), w, hh, boxstyle="round,pad=0,rounding_size=0.8",
-                                fc="#7fb3d5", ec="black", lw=0.8, zorder=z + 1))
+def resistor(name, value, a, b, label):
+    (ax_, ay), (bx, by) = at(a), at(b)
+    mx, my = (ax_ + bx) / 2, (ay + by) / 2
+    length = ((bx - ax_) ** 2 + (by - ay) ** 2) ** 0.5
+    ux, uy = (bx - ax_) / length, (by - ay) / length
+    corner = lambda u, v: (mx + u * ux - v * uy, my + u * uy + v * ux)
+    top.plot([ax_, bx], [ay, by], color="#9aa0a6", lw=2.2, zorder=8)
+    top.add_patch(Polygon([corner(-3.5, -1.25), corner(3.5, -1.25), corner(3.5, 1.25), corner(-3.5, 1.25)],
+                          fc="#8cc0e0", ec=INK, lw=0.9, zorder=9))
     for i, c in enumerate(BANDS[value]):
-        off = -1.6 + i * 0.8
-        if vertical:
-            ax.add_patch(Rectangle((mx - w / 2, my + off), w, 0.4, fc=c, ec="none", zorder=z + 2))
-        else:
-            ax.add_patch(Rectangle((mx + off, my - hh / 2), 0.4, hh, fc=c, ec="none", zorder=z + 2))
-    for p in (a, b):
-        ax.add_patch(Circle(p, 0.5, fc="#bbb", ec="black", lw=0.6, zorder=z + 2))
-    ax.text(mx + label_dx, my, f"{name}\n{value}", fontsize=6.5, color="white", ha="left" if label_dx > 0 else "right",
-            va="center", zorder=9, fontweight="bold")
+        u = -2.3 + i * 1.05 + (0.3 if i == 4 else 0)
+        top.add_patch(Polygon([corner(u, -1.25), corner(u + 0.5, -1.25), corner(u + 0.5, 1.25), corner(u, 1.25)],
+                              fc=c, ec="none", zorder=10))
+    leg(top, (ax_, ay))
+    leg(top, (bx, by))
+    tag(top, *label, f"{name}  {VALUE[value]}", fontsize=8.5)
 
 
-def photodiode(acol, row, name):
-    a, k = h(acol, row), h(COL_K, row)
-    cx, cy = (a[0] + k[0]) / 2, a[1]
-    ax.add_patch(Rectangle((cx - 2.7, cy - 2.15), 5.4, 4.3, fc="#222", ec="#ccc", lw=1, zorder=8))
-    ax.add_patch(Rectangle((cx - 1.5, cy - 1.5), 3.0, 3.0, fc="#7a5cff", ec="none", alpha=0.8, zorder=9))
-    for p in (a, k):
-        ax.add_patch(Circle(p, 0.45, fc="#ddd", ec="black", lw=0.5, zorder=10))
-    ax.text(a[0], cy + 0.1, "A", fontsize=5.5, color="white", ha="center", va="bottom", zorder=11)
-    ax.text(k[0], cy + 0.1, "K", fontsize=5.5, color="white", ha="center", va="bottom", zorder=11)
-    right = acol > COL_K
-    ax.text(cx + (3.1 if right else -3.1), cy, name, fontsize=7, color="white", ha="left" if right else "right",
-            va="center", zorder=10, fontweight="bold")
-    dashed_rect(cx, cy, 4.4, 4.4, "", color="#ccf")
+LABEL = {"R1": (27.2, 54.3), "R2": (40.5, 54.3), "R3": (24.6, 18.7), "R4": (52.6, 18.7), "R5": (54.5, 54.3)}
+for name, (kind, value, legs) in PARTS.items():
+    if kind == "resistor":
+        resistor(name, value, legs["1"], legs["2"], LABEL[name])
+    elif kind == "photodiode":
+        a, k = at(legs["A"]), at(legs["K"])
+        cx, cy = (a[0] + k[0]) / 2, a[1]
+        top.add_patch(Rectangle((cx - 2.33, cy - 2.15), 4.66, 4.3, fc="#23262b", ec=INK, lw=1, zorder=10))
+        top.add_patch(Rectangle((cx - 1.5, cy - 1.5), 3, 3, fc="#6a5ad0", ec="none", zorder=11))
+        top.text(cx, cy, f"{name}\n{NODE[name]}", fontsize=7.5, color="white", ha="center", va="center", zorder=12, fontweight="bold")
+        for p, letter in ((a, "A"), (k, "K")):
+            leg(top, p, 12)
+            top.text(p[0], p[1], letter, fontsize=5.5, ha="center", va="center", zorder=13, fontweight="bold")
+    elif kind == "testpoint":
+        a, b = at(legs["1"]), at(legs["2"])
+        top.plot([a[0], b[0]], [a[1], b[1]], color="#9aa0a6", lw=3, zorder=9)
+        leg(top, a)
+        leg(top, b)
+        cx = (a[0] + b[0]) / 2
+        top.add_patch(Circle((cx, a[1]), 1.05, fc="#1c1d1f" if value == "GND" else "#cf3a30", ec=INK, lw=0.9, zorder=13))
+        top.plot([cx, cx], [a[1] - 1.1, -1.6], color="#9aa0a6", lw=0.9, ls=":", zorder=7)
+        top.text(cx, -2.0, value, ha="center", va="top", fontsize=12, fontweight="bold", color=NET[value])
+        top.text(cx, -4.6, name, ha="center", va="top", fontsize=8, color="#555")
+
+c = at(PARTS["C1"][2]["+"]), at(PARTS["C1"][2]["-"])
+for p in c:
+    top.plot([p[0], p[0] - 2.2], [p[1], p[1]], color="#9aa0a6", lw=2, zorder=8)
+    leg(top, p)
+x1, y1 = c[0][0] - 2.0, (c[0][1] + c[1][1]) / 2
+top.add_patch(Rectangle((x1 - 11, y1 - 2.5), 11, 5, fc="#22509a", ec=INK, lw=1, zorder=10))
+top.add_patch(Rectangle((x1 - 11, y1 + 1.1), 11, 1.4, fc="#dfe6f2", ec="none", zorder=11))
+top.text(x1 - 5.5, y1 + 1.8, "−   −   −", fontsize=8, ha="center", va="center", zorder=12, fontweight="bold")
+top.text(x1 - 5.5, y1 - 0.8, "C1  10 µF", fontsize=8.5, color="white", ha="center", va="center", zorder=12, fontweight="bold")
+c = at(PARTS["C2"][2]["1"]), at(PARTS["C2"][2]["2"])
+for p in c:
+    top.plot([p[0], p[0] + 1.6], [p[1], p[1]], color="#9aa0a6", lw=2, zorder=8)
+    leg(top, p)
+top.add_patch(FancyBboxPatch((c[0][0] + 1.5, c[0][1] - 0.7), 4.2, 3.9, boxstyle="round,pad=0,rounding_size=0.8", fc="#e39a33", ec=INK, lw=0.9, zorder=10))
+tag(top, c[0][0] + 5.2, 54.3, "C2  100 nF", fontsize=8.5)
+
+s1, s2 = at(PARTS["SW1"][2]["1"]), at(PARTS["SW1"][2]["2"])
+cx = s2[0]  # the body is centred on the middle lug; the clipped one would be to its right
+top.add_patch(Rectangle((cx - 5.6, s1[1] - 2.9), 11.2, 5.8, fc="#2b2e33", ec=INK, lw=1, alpha=0.55, zorder=8))
+leg(top, s1)
+leg(top, s2)
+top.plot([cx + 2.2, cx + 3.8], [s1[1] - 0.8, s1[1] + 0.8], color="#cfd3d8", lw=1.6, zorder=12)
+top.plot([cx + 2.2, cx + 3.8], [s1[1] + 0.8, s1[1] - 0.8], color="#cfd3d8", lw=1.6, zorder=12)
+tag(top, cx - 0.3, s1[1] - 5.0, "SW1  EG1201A, third lug clipped off", fontsize=8)
+
+for pin, text, colour, end in (("+", "9 V snap RED", RED, (6.5, 57.2)), ("-", "9 V snap BLACK", INK, (72, 57.2))):
+    p = at(PARTS["B1"][2][pin])
+    top.plot([p[0], end[0]], [p[1], end[1] - 0.9], color=colour, lw=2.4, zorder=14 if pin == "-" else 7, solid_capstyle="round")
+    top.add_patch(Circle(p, 0.6, fc=colour, ec="white", lw=0.8, zorder=15))
+    top.text(*end, text, color=colour, fontsize=10, fontweight="bold", ha="center", va="bottom")
+top.text(0, -8.2,
+         "Anode (A) and cathode (K): D1 and D2 have the cathode on the right (column 15), D3 and D4 on the left (column 16).\n"
+         "C1 lies flat toward column 1 with its striped − side in the − rail. The snap leads go in from underneath.",
+         fontsize=10, va="top", color=INK)
+top.set_xlim(-2, W + 2)
+top.set_ylim(-13, 60)
+
+# --- underside -----------------------------------------------------------------------------------
+at = board(under, True, "Underside: turned over left to right, so column 1 is on the right. All eleven links go here")
+for a, b, net in LINKS:
+    pa, pb = at(a), at(b)
+    pts = [pa, pb]
+    if a == "H16":  # beside the D15 - D16 joint, not on top of it
+        x = pa[0] - 1.2
+        pts = [pa, (x, pa[1] - 1.5), (x, pb[1] + 1.5), pb]
+    if a[:2] == "f-" and b[:2] == "b-":  # round the mounting hole
+        x = pa[0] - 1.9
+        pts = [pa, (x, pa[1] + 1.6), (x, pb[1] - 1.6), pb]
+    under.plot(*zip(*pts), color="white", lw=7, zorder=9, solid_capstyle="round", solid_joinstyle="round")
+    under.plot(*zip(*pts), color=NET[net], lw=4, zorder=10, solid_capstyle="round", solid_joinstyle="round")
+    for p in (pa, pb):
+        under.add_patch(Circle(p, 0.72, fc=NET[net], ec="white", lw=1, zorder=11))
 
 
-def test_point(x, y, label, color):
-    ax.add_patch(Circle((x, y), 1.6, fc=color, ec="black", lw=1, zorder=8))
-    ax.add_patch(Circle((x, y), 0.7, fc="white", ec="black", lw=0.5, zorder=9))
-    ax.text(x, y - 2.4, label, ha="center", va="top", fontsize=8, fontweight="bold", zorder=9)
+def note(text, hole, dx, dy, net):
+    x, y = at(hole)
+    under.annotate(text, (x, y), (x + dx, y + dy), fontsize=9.5, fontweight="bold", color=NET[net], ha="center", va="center", zorder=20,
+                   arrowprops=dict(arrowstyle="-", color=NET[net], lw=0.9),
+                   bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=NET[net], lw=0.8))
 
 
-# --- supply ---------------------------------------------------------------------------
-# battery red goes through the power switch (SW1, left end wall) first
-SW = (-9.0, 25.4)
-ax.add_patch(Rectangle((SW[0] - 2.9, SW[1] - 9.5), 5.8, 19.0, fc="#333", ec="black", lw=1, zorder=7))
-for dy in (-3.0, 0, 3.0):
-    ax.add_patch(Circle((SW[0] + 1.8, SW[1] + dy), 0.8, fc="#ccc", ec="black", lw=0.5, zorder=8))
-ax.text(SW[0], SW[1] - 10.6, "SW1 EG1201A\n(left wall,\nunder board)", ha="center", va="top", fontsize=7)
-wire((h(2, "a")[0] - 6, 60), (SW[0] + 1.8, SW[1] - 3.0), RED, via=(SW[0] + 4.6, SW[1] - 3.0))
-ax.text(h(2, "a")[0] - 6, 60.8, "9 V snap RED", ha="center", fontsize=7.5)
-wire((SW[0] + 1.8, SW[1]), h(2, "a"), RED)
-wire((h(3, "T-")[0] - 13, 57), h(3, "T-"), BLK)
-ax.text(h(3, "T-")[0] - 13, 57.8, "9 V snap BLACK", ha="center", fontsize=7.5)
-resistor(h(2, "c"), h(4, "T+"), "R1", "100R", label_dx=1.6)
-# C1 and C2 lie flat in the lid's relief zone (columns 4-6)
-for col, name, fc in ((5, "C2\n100nF", "#e8a33d"), (6, "C1 10µF\n(- leg to -)", "#1b3f8b")):
-    p1, p2 = h(col, "T+"), h(col, "T-")
-    ax.add_patch(Rectangle((p1[0] - 0.9, p1[1] - 0.4), 1.8, p2[1] - p1[1] + 0.8, fc=fc, ec="black", lw=0.8, zorder=8))
-    ax.text(p1[0] + 0.9 if col == 6 else p1[0] - 1.0, p1[1] - 2.0, name, fontsize=5.8, color="white",
-            ha="left" if col == 6 else "right", va="top", zorder=9)
-dashed_rect(10.5, 44.5, 13, 11, "", color="#9ad")
-ax.text(-1.5, 40.0, "dashed box:\nlid relief,\ncaps lie\nflat here", fontsize=6, color="#557", ha="right", va="center")
-# join the top and bottom rails (they are separate on this board)
-wire(h(30, "T+"), h(30, "B+"), RED, via=(h(30, "T+")[0] + 2.6, 25.4))
-wire(h(29, "T-"), h(29, "B-"), BLK, via=(h(29, "T-")[0] + 4.2, 25.4))
+note("CH1:  I13 – B8", "I13", 14, -9.5, "CH1")
+note("CH4:  I18 – B23", "I18", -13, -9.5, "CH4")
+note("I15 – I16", "I15", 9, 2.5, "+9V")
+note("J16 – back + rail", "J16", -10, 2.5, "+9V")
+note("H16 – C16", "H16", -6.3, -8.2, "+9V")
+note("D15 – D16", "D15", 9, -2.2, "+9V")
+for hole in ("f-3", "f-9", "f-14", "f-28"):
+    x, y = at(hole)
+    under.text(x, -1.4, f"B{hole[2:]} –\nfront −", fontsize=9, fontweight="bold", color=NET["GND"], ha="center", va="top")
+    under.plot([x, x], [y - 0.8, -0.9], color=NET["GND"], lw=0.9, ls=":", zorder=7)
+x, y = at("f-30")
+under.text(x - 2.5, -1.4, "front − to\nback −, at 30", fontsize=9, fontweight="bold", color=NET["GND"], ha="center", va="top")
+under.text(0, -7.6,
+           "Use 30 AWG insulated wire, kept flat and never crossed on top of another. Red carries +9 V, black is GND.\n"
+           "CH2 and CH3 need no link: their sensors share a strip with their contacts. Leave the front + rail empty.\n"
+           "Nothing may stand more than 0.9 mm below the board. The copper on this side is bare.",
+           fontsize=10, va="top", color=INK)
+under.set_xlim(-2, W + 2)
+under.set_ylim(-14, 53)
 
-# --- sensors and channels ---------------------------------------------------------------------
-ax.plot([-6, 87.3], [TP_Y, TP_Y], color="#777", lw=7, alpha=0.45, solid_capstyle="round", zorder=2)
-ax.text(87.8, TP_Y, "front wall\nof the box", fontsize=7, color="#444", va="center")
-for acol, row, name, rname, val, rrow, rail, trow, ti, dx, wc in (
-        (COL_A, "c", "D1", "R2", "1k", "a", "T-", "b", 1, -1.27, YEL),
-        (COL_B, "e", "D2", "R3", "10k", "a", "T-", "b", 2, 1.6, BLU),
-        (COL_A, "f", "D3", "R4", "100k", "j", "B-", "i", 3, 1.27, GRN),
-        (COL_B, "h", "D4", "R5", "1M", "j", "B-", "i", 4, 0.9, PUR)):
-    photodiode(acol, row, name)
-    resistor(h(acol, rrow), h(acol, rail), rname, val, label_dx=-1.4)
-    p0 = h(acol, trow)
-    x1 = p0[0] + dx
-    end = (TP_XS[ti], TP_Y + 1.6)
-    ax.plot([p0[0], x1, x1, end[0]], [p0[1], p0[1] - 0.8, -2.0 - 0.8 * ti, end[1]], color=wc, lw=3,
-            solid_capstyle="round", solid_joinstyle="round", zorder=5)
-    dot(p0, wc)
-    dot(end, wc)
-for i, n in enumerate(TP_NAMES):
-    test_point(TP_XS[i], TP_Y, n, "#222" if n == "GND" else "#d33")
-wire(h(COL_K, "a"), h(COL_K, "T+"), RED)       # upper cathodes (D1, D2) to +9 V
-wire(h(COL_K, "j"), h(COL_K, "B+"), RED)       # lower cathodes (D3, D4) to +9 V
-wire(h(6, "B-"), (TP_XS[0], TP_Y + 1.6), BLK)
-wire(h(27, "B-"), (TP_XS[5], TP_Y + 1.6), BLK)
-
-ax.set_xlim(-16, 92)
-ax.set_ylim(-34, 66)
-ax.set_title("Four-channel photodiode flicker meter: wiring on an Adafruit Perma-Proto half-size (top view, parts side)", fontsize=12)
-ax.text(-13, -16,
-        "Four channels, all live: each photodiode's anode strip is that channel's node, with its load resistor to the - rail and a wire to its red test point.\n"
-        "Upper half: D1 (row c) feeds CH1 through 1 k, D2 (row e) feeds CH2 through 10 k. Lower half: D3 (row f) feeds CH3 through 100 k, D4 (row h) feeds CH4 through 1 M.\n"
-        "All cathodes (K, the leg by the marked corner) are in column 16; a short red jumper takes each half's column 16 to its + rail.\n"
-        "Red and black jumpers at columns 29-30 join the top and bottom rails, which are separate on this board.\n"
-        "Power: centre lug of SW1 to column 2 row a; battery red to the outer lug that the centre connects to with the slider at ON (check with a meter).\n"
-        "Test points snap into the box's front wall, in a row GND, CH1, CH2, CH3, CH4, GND; solder ~6 cm wires from them to the board (the drawn routes are only a guide).\n"
-        "Wire colours: red +9 V, black GND, yellow CH1, blue CH2, green CH3, purple CH4. Lay resistors flat: everything must stay under 3.2 mm except in the dashed relief zone.",
-        fontsize=8, va="top")
-fig.savefig(HERE / "perfboard.png", dpi=150, bbox_inches="tight")
-fig.savefig(HERE / "perfboard.svg", bbox_inches="tight")
+fig.subplots_adjust(hspace=0.06, left=0.02, right=0.98, top=0.97, bottom=0.01)
+fig.savefig(HERE / "perfboard.png", dpi=130, bbox_inches="tight", facecolor="white")
+fig.savefig(HERE / "perfboard.svg", bbox_inches="tight", facecolor="white", metadata={"Date": None})
 print("ok")
