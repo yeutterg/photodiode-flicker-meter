@@ -1,0 +1,120 @@
+partdown 3
+part "Board" {
+  material "FR4"
+  bought
+  designation "Adafruit 1609, Perma-Proto half-size"
+  color "#eef0f1"
+  mass 14 g
+  // Laid out from Adafruit's own board file: 30 columns of plated holes, two pairs of power rails, and the printed marks
+  sketch plan on xy(20.9 mm) {
+    sheet = rect(81.28 mm, 50.8 mm, center: [45.33 mm, 36 mm], corner: 2.54 mm)
+    holes = import("board_holes.svg")
+    outline = sheet - holes - circle(d: 3.2 mm, center: [8.5 mm, 36 mm]) - circle(d: 3.2 mm, center: [82.16 mm, 36 mm])
+  }
+  sheet = extrude(plan, 1.52 mm)
+  // Gold-plated rings on top, and the strips that join them underneath
+  sketch pad_plan on xy(22.4 mm) { outline = import("board_pads.svg") }
+  pads = extrude(pad_plan, 0.06 mm)
+  color pads "#c9a24a"
+  sketch trace_plan on xy(20.86 mm) { outline = import("board_traces.svg") }
+  traces = extrude(trace_plan, 0.06 mm)
+  color traces "#c9a24a"
+  // Printed marks: rail lines, column numbers and row letters
+  sketch red_plan on xy(22.4 mm) { outline = rect(74.06 mm, 0.40 mm, center: [45.33 mm, 12.63 mm]) + rect(74.06 mm, 0.40 mm, center: [45.33 mm, 53.27 mm]) + rect(1.5 mm, 0.35 mm, center: [6.35 mm, 12.63 mm]) + rect(0.35 mm, 1.5 mm, center: [6.35 mm, 12.63 mm]) + rect(1.5 mm, 0.35 mm, center: [6.35 mm, 53.27 mm]) + rect(0.35 mm, 1.5 mm, center: [6.35 mm, 53.27 mm]) + rect(1.5 mm, 0.35 mm, center: [84.31 mm, 12.63 mm]) + rect(0.35 mm, 1.5 mm, center: [84.31 mm, 12.63 mm]) + rect(1.5 mm, 0.35 mm, center: [84.31 mm, 53.27 mm]) + rect(0.35 mm, 1.5 mm, center: [84.31 mm, 53.27 mm]) }
+  red_marks = extrude(red_plan, 0.05 mm)
+  color red_marks "#d8433b"
+  sketch blue_plan on xy(22.4 mm) { outline = rect(74.06 mm, 0.40 mm, center: [45.33 mm, 18.73 mm]) + rect(74.06 mm, 0.40 mm, center: [45.33 mm, 59.37 mm]) + rect(0.40 mm, 1.67 mm, center: [6.47 mm, 59.24 mm]) + rect(0.40 mm, 1.67 mm, center: [84.45 mm, 59.24 mm]) + rect(0.40 mm, 1.67 mm, center: [84.45 mm, 18.60 mm]) + rect(0.40 mm, 1.67 mm, center: [6.47 mm, 18.60 mm]) }
+  blue_marks = extrude(blue_plan, 0.05 mm)
+  color blue_marks "#1f86c4"
+  sketch mark_plan on xy(22.4 mm) {
+    n0 = text("J", height: 1.08 mm, font: bold, at: [84.54 mm, 49.21 mm])
+    n1 = text("I", height: 1.08 mm, font: bold, at: [84.54 mm, 46.67 mm])
+    n2 = text("H", height: 1.08 mm, font: bold, at: [84.54 mm, 44.13 mm])
+    n3 = text("G", height: 1.08 mm, font: bold, at: [84.54 mm, 41.59 mm])
+    n4 = text("F", height: 1.08 mm, font: bold, at: [84.54 mm, 39.05 mm])
+    n5 = text("E", height: 1.08 mm, font: bold, at: [84.29 mm, 31.43 mm])
+    n6 = text("D", height: 1.08 mm, font: bold, at: [84.29 mm, 28.89 mm])
+    n7 = text("C", height: 1.08 mm, font: bold, at: [84.29 mm, 26.35 mm])
+    n8 = text("B", height: 1.08 mm, font: bold, at: [84.29 mm, 23.81 mm])
+    n9 = text("A", height: 1.08 mm, font: bold, at: [84.29 mm, 21.27 mm])
+    n10 = text("J", height: 1.08 mm, font: bold, at: [6.06 mm, 49.21 mm])
+    n11 = text("I", height: 1.08 mm, font: bold, at: [6.06 mm, 46.67 mm])
+    n12 = text("H", height: 1.08 mm, font: bold, at: [6.06 mm, 44.13 mm])
+    n13 = text("G", height: 1.08 mm, font: bold, at: [6.06 mm, 41.59 mm])
+    n14 = text("F", height: 1.08 mm, font: bold, at: [6.06 mm, 39.05 mm])
+    n15 = text("E", height: 1.08 mm, font: bold, at: [5.80 mm, 31.43 mm])
+    n16 = text("D", height: 1.08 mm, font: bold, at: [5.80 mm, 28.89 mm])
+    n17 = text("C", height: 1.08 mm, font: bold, at: [5.80 mm, 26.35 mm])
+    n18 = text("B", height: 1.08 mm, font: bold, at: [5.80 mm, 23.81 mm])
+    n19 = text("A", height: 1.08 mm, font: bold, at: [5.80 mm, 21.27 mm])
+    n20 = text("1", height: 0.86 mm, font: bold, at: [7.79 mm, 51.24 mm])
+    n21 = text("2", height: 0.86 mm, font: bold, at: [10.33 mm, 51.24 mm])
+    n22 = text("3", height: 0.86 mm, font: bold, at: [12.87 mm, 51.24 mm])
+    n23 = text("4", height: 0.86 mm, font: bold, at: [15.41 mm, 51.24 mm])
+    n24 = text("5", height: 0.86 mm, font: bold, at: [17.95 mm, 51.24 mm])
+    n25 = text("6", height: 0.86 mm, font: bold, at: [20.49 mm, 51.24 mm])
+    n26 = text("7", height: 0.86 mm, font: bold, at: [23.03 mm, 51.24 mm])
+    n27 = text("8", height: 0.86 mm, font: bold, at: [25.57 mm, 51.24 mm])
+    n28 = text("9", height: 0.86 mm, font: bold, at: [28.11 mm, 51.24 mm])
+    n29 = text("10", height: 0.86 mm, font: bold, at: [30.40 mm, 51.24 mm])
+    n30 = text("11", height: 0.86 mm, font: bold, at: [32.94 mm, 51.24 mm])
+    n31 = text("12", height: 0.86 mm, font: bold, at: [35.48 mm, 51.24 mm])
+    n32 = text("13", height: 0.86 mm, font: bold, at: [38.02 mm, 51.24 mm])
+    n33 = text("14", height: 0.86 mm, font: bold, at: [40.56 mm, 51.24 mm])
+    n34 = text("15", height: 0.86 mm, font: bold, at: [43.10 mm, 51.24 mm])
+    n35 = text("16", height: 0.86 mm, font: bold, at: [45.64 mm, 51.24 mm])
+    n36 = text("17", height: 0.86 mm, font: bold, at: [48.18 mm, 51.24 mm])
+    n37 = text("18", height: 0.86 mm, font: bold, at: [50.72 mm, 51.24 mm])
+    n38 = text("19", height: 0.86 mm, font: bold, at: [53.26 mm, 51.24 mm])
+    n39 = text("20", height: 0.86 mm, font: bold, at: [55.80 mm, 51.24 mm])
+    n40 = text("21", height: 0.86 mm, font: bold, at: [58.34 mm, 51.24 mm])
+    n41 = text("22", height: 0.86 mm, font: bold, at: [60.88 mm, 51.24 mm])
+    n42 = text("23", height: 0.86 mm, font: bold, at: [63.42 mm, 51.24 mm])
+    n43 = text("24", height: 0.86 mm, font: bold, at: [65.96 mm, 51.24 mm])
+    n44 = text("25", height: 0.86 mm, font: bold, at: [68.50 mm, 51.24 mm])
+    n45 = text("26", height: 0.86 mm, font: bold, at: [71.04 mm, 51.24 mm])
+    n46 = text("27", height: 0.86 mm, font: bold, at: [73.58 mm, 51.24 mm])
+    n47 = text("28", height: 0.86 mm, font: bold, at: [76.12 mm, 51.24 mm])
+    n48 = text("29", height: 0.86 mm, font: bold, at: [78.66 mm, 51.24 mm])
+    n49 = text("30", height: 0.86 mm, font: bold, at: [81.20 mm, 51.24 mm])
+    n50 = text("1", height: 0.86 mm, font: bold, at: [7.79 mm, 19.74 mm])
+    n51 = text("2", height: 0.86 mm, font: bold, at: [10.33 mm, 19.74 mm])
+    n52 = text("3", height: 0.86 mm, font: bold, at: [12.87 mm, 19.74 mm])
+    n53 = text("4", height: 0.86 mm, font: bold, at: [15.41 mm, 19.74 mm])
+    n54 = text("5", height: 0.86 mm, font: bold, at: [17.95 mm, 19.74 mm])
+    n55 = text("6", height: 0.86 mm, font: bold, at: [20.49 mm, 19.74 mm])
+    n56 = text("7", height: 0.86 mm, font: bold, at: [23.03 mm, 19.74 mm])
+    n57 = text("8", height: 0.86 mm, font: bold, at: [25.57 mm, 19.74 mm])
+    n58 = text("9", height: 0.86 mm, font: bold, at: [28.11 mm, 19.74 mm])
+    n59 = text("10", height: 0.86 mm, font: bold, at: [30.40 mm, 19.74 mm])
+    n60 = text("11", height: 0.86 mm, font: bold, at: [32.94 mm, 19.74 mm])
+    n61 = text("12", height: 0.86 mm, font: bold, at: [35.48 mm, 19.74 mm])
+    n62 = text("13", height: 0.86 mm, font: bold, at: [38.02 mm, 19.74 mm])
+    n63 = text("14", height: 0.86 mm, font: bold, at: [40.56 mm, 19.74 mm])
+    n64 = text("15", height: 0.86 mm, font: bold, at: [43.10 mm, 19.74 mm])
+    n65 = text("16", height: 0.86 mm, font: bold, at: [45.64 mm, 19.74 mm])
+    n66 = text("17", height: 0.86 mm, font: bold, at: [48.18 mm, 19.74 mm])
+    n67 = text("18", height: 0.86 mm, font: bold, at: [50.72 mm, 19.74 mm])
+    n68 = text("19", height: 0.86 mm, font: bold, at: [53.26 mm, 19.74 mm])
+    n69 = text("20", height: 0.86 mm, font: bold, at: [55.80 mm, 19.74 mm])
+    n70 = text("21", height: 0.86 mm, font: bold, at: [58.34 mm, 19.74 mm])
+    n71 = text("22", height: 0.86 mm, font: bold, at: [60.88 mm, 19.74 mm])
+    n72 = text("23", height: 0.86 mm, font: bold, at: [63.42 mm, 19.74 mm])
+    n73 = text("24", height: 0.86 mm, font: bold, at: [65.96 mm, 19.74 mm])
+    n74 = text("25", height: 0.86 mm, font: bold, at: [68.50 mm, 19.74 mm])
+    n75 = text("26", height: 0.86 mm, font: bold, at: [71.04 mm, 19.74 mm])
+    n76 = text("27", height: 0.86 mm, font: bold, at: [73.58 mm, 19.74 mm])
+    n77 = text("28", height: 0.86 mm, font: bold, at: [76.12 mm, 19.74 mm])
+    n78 = text("29", height: 0.86 mm, font: bold, at: [78.66 mm, 19.74 mm])
+    n79 = text("30", height: 0.86 mm, font: bold, at: [81.20 mm, 19.74 mm])
+    g0 = n0 + n1 + n2 + n3 + n4 + n5 + n6 + n7 + n8 + n9 + n10 + n11 + n12 + n13 + n14 + n15
+    g1 = n16 + n17 + n18 + n19 + n20 + n21 + n22 + n23 + n24 + n25 + n26 + n27 + n28 + n29 + n30 + n31
+    g2 = n32 + n33 + n34 + n35 + n36 + n37 + n38 + n39 + n40 + n41 + n42 + n43 + n44 + n45 + n46 + n47
+    g3 = n48 + n49 + n50 + n51 + n52 + n53 + n54 + n55 + n56 + n57 + n58 + n59 + n60 + n61 + n62 + n63
+    g4 = n64 + n65 + n66 + n67 + n68 + n69 + n70 + n71 + n72 + n73 + n74 + n75 + n76 + n77 + n78 + n79
+    outline = g0 + g1 + g2 + g3 + g4
+  }
+  marks = extrude(mark_plan, 0.05 mm)
+  color marks "#1a1b1d"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

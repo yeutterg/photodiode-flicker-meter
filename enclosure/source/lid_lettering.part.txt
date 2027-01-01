@@ -1,0 +1,15 @@
+partdown 3
+part "Lid lettering" {
+  material "PLA"
+  made by print(walls: 3, infill: 20, multicolor: true, piece: "lid")
+  or made by print(process: "MJF"), material "PA12"
+  color "#ffffff"
+  // Wide, heavy hi-fi lettering for the name, with a lighter line under it
+  sketch name_plan on xy(30.2 mm) {
+    words = import("lid_name.svg")
+    stripe = polygon([[36.55 mm, 51.60 mm], [49.57 mm, 51.60 mm], [49.80 mm, 52.68 mm], [36.78 mm, 52.68 mm]]) + polygon([[31.06 mm, 51.60 mm], [35.90 mm, 51.60 mm], [36.13 mm, 52.68 mm], [31.29 mm, 52.68 mm]]) + polygon([[27.06 mm, 51.60 mm], [30.22 mm, 51.60 mm], [30.45 mm, 52.68 mm], [27.29 mm, 52.68 mm]]) + polygon([[23.71 mm, 51.60 mm], [25.94 mm, 51.60 mm], [26.18 mm, 52.68 mm], [23.94 mm, 52.68 mm]]) + polygon([[20.64 mm, 51.60 mm], [22.22 mm, 51.60 mm], [22.46 mm, 52.68 mm], [20.88 mm, 52.68 mm]]) + polygon([[17.67 mm, 51.60 mm], [18.78 mm, 51.60 mm], [19.02 mm, 52.68 mm], [17.90 mm, 52.68 mm]]) + polygon([[14.55 mm, 51.60 mm], [15.34 mm, 51.60 mm], [15.57 mm, 52.68 mm], [14.78 mm, 52.68 mm]]) + polygon([[11.20 mm, 51.60 mm], [11.76 mm, 51.60 mm], [11.99 mm, 52.68 mm], [11.44 mm, 52.68 mm]]) + polygon([[71.6 mm, 43.0 mm], [72.70 mm, 43.0 mm], [73.16 mm, 45.60 mm], [72.06 mm, 45.60 mm]])
+    outline = words + stripe
+  }
+  letters = extrude(name_plan, 0.6 mm, down: true)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

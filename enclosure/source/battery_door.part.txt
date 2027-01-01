@@ -1,0 +1,36 @@
+partdown 3
+part "Battery door" {
+  material "PLA"
+  made by print(walls: 3, infill: 40, multicolor: true, piece: "battery_door")
+  or made by print(process: "MJF"), material "PA12"
+  color "#0a0a0b"
+  // Dovetail edges hold it up under the battery. It slides out toward the front
+  sketch section on xz(-10.1 mm) { outline = polygon([[16.82 mm, 0.3 mm], [74.98 mm, 0.3 mm], [76.11 mm, 1.5 mm], [15.69 mm, 1.5 mm]]) }
+  plate = extrude(section, 37.2 mm, down: true)
+  // The edge that goes in first is sloped, so it slips under the battery
+  sketch lead_plan on yz(10 mm) { outline = polygon([[47.4 mm, 0.7 mm], [47.4 mm, 1.6 mm], [44.5 mm, 1.6 mm], [44.5 mm, 1.5 mm]]) }
+  lead_in = cut(lead_plan, depth: 75 mm, both: true)
+  // A springy tongue whose ridge clicks behind the front edge
+  sketch slit_plan on xy { outline = stroke([[28.25 mm, 27.8 mm], [28.25 mm, 12.8 mm], [41.75 mm, 12.8 mm], [41.75 mm, 27.8 mm]], width: 0.8 mm) }
+  slits = cut(slit_plan)
+  sketch ridge_plan on yz(30 mm) { outline = polygon([[14 mm, 1.4 mm], [14.8 mm, 2.55 mm], [15.1 mm, 2.55 mm], [16.4 mm, 1.4 mm]]) }
+  ridge = extrude(ridge_plan, 10 mm)
+  // A low lip that closes the gap above the door, so the battery can't be seen
+  sketch lip_plan on xy(1.4 mm) { outline = rect(56.9 mm, 1.2 mm, center: [45.9 mm, 11 mm]) }
+  front_lip = extrude(lip_plan, 0.2 mm)
+  // Slanted thumb grip, like the shutter's: press here, then slide
+  sketch grip_plan on xy(0.8 mm) { outline = repeat(slot(from: [-4 mm, 0.7 mm], to: [4 mm, -0.7 mm], width: 1.4 mm), at: row(from: [35 mm, 17.2 mm], to: [35 mm, 25 mm], count: 4)) }
+  grip = cut(grip_plan, depth: 0.6 mm)
+  // Pockets for the colored graphics on the outer face, which prints against the bed
+  sketch art_plan on plate.bottom {
+    yellow = move(import("door_yellow.svg"), by: [0, -72 mm])
+    pink = move(import("door_pink.svg"), by: [0, -72 mm])
+    blue = move(import("door_blue.svg"), by: [0, -72 mm])
+    white = move(import("door_white.svg"), by: [0, -72 mm])
+    outline = yellow + pink + blue + white
+  }
+  art = cut(art_plan, depth: 0.4 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame slide = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

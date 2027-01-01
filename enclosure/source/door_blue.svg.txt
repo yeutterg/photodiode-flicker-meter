@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="72mm" viewBox="0 0 100 72"><path fill="#000000" fill-rule="evenodd" d="M46.942,39.600L64.942,39.600L65.171,38.300L47.171,38.300Z"/></svg>

@@ -1,0 +1,81 @@
+partdown 3
+part "Lid" {
+  material "PLA"
+  made by print(walls: 3, infill: 20, multicolor: true, piece: "lid", supports: true)
+  or made by print(process: "MJF"), material "PA12"
+  color "#0a0a0b"
+  param length = 89 mm "Length"
+  param width = 56.4 mm "Width"
+  param seam = 26.6 mm "Height of the seam"
+  param thick = 3.6 mm "Thickness"
+  param window = 7 mm "Sensor openings"
+
+  // The front is open, down to the label plate and the test points
+  sketch plan on xy(seam) { outline = rect(length, width, center: [length / 2, 7.8 mm + width / 2], corner: 6 mm) - rect(75.9 mm, 22 mm, center: [44.08 mm, 13.9 mm], corner: 2 mm) }
+  slab = extrude(plan, thick)
+  top_edge = chamfer(edges(slab.top, slab.sides), 1 mm)
+  // Rails under the rim hold the label plate down on the board. A key on each side stops it sliding
+  sketch rail_plan on xy(seam + 0.5 mm) { outline = rect(78.9 mm, 0.8 mm, center: [44.08 mm, 25.3 mm]) + rect(1.5 mm, 17.8 mm, center: [5.38 mm, 16.8 mm]) + rect(1.5 mm, 17.8 mm, center: [82.78 mm, 16.8 mm]) }
+  rails = extrude(rail_plan, 1.33 mm, down: true)
+  sketch key_plan on xy(seam) { outline = rect(1.5 mm, 4 mm, center: [5.38 mm, 16 mm]) + rect(1.5 mm, 4 mm, center: [82.78 mm, 16 mm]) }
+  keys = extrude(key_plan, 2.3 mm, down: true)
+
+  // The shutter's track, sunk flush into the face
+  sketch track_plan on xy(29.35 mm) { outline = rect(63.5 mm, 21.8 mm, center: [21.75 mm, 37 mm]) }
+  track = cut(track_plan, depth: 1.35 mm)
+  sketch mouth_plan on xy(30.2 mm) { outline = rect(62.9 mm, 18 mm, center: [21.45 mm, 37 mm], corner: 3 mm) }
+  track_mouth = cut(mouth_plan, depth: 2.2 mm)
+  mouth_edge = chamfer(edges(slab.top, track_mouth), 0.4 mm)
+  // The body's end stop fills this notch
+  sketch notch_plan on xy(30.2 mm) { outline = rect(5.8 mm, 22.8 mm, center: [-0.1 mm, 37 mm]) }
+  stop_notch = cut(notch_plan, depth: thick)
+  // Clicks for the shutter: off and on
+  sketch click_plan on xy(29.35 mm) { outline = repeat(circle(r: 1.05 mm), at: [[38 mm, 47.3 mm], [16.4 mm, 47.3 mm], [38 mm, 26.7 mm], [16.4 mm, 26.7 mm]]) }
+  clicks = cut(click_plan, depth: 1.35 mm)
+  // Round, flared openings, one over each photodiode
+  sketch window_plan on xy(28 mm) { outline = repeat(circle(d: window), at: [[41.52 mm, 39.81 mm], [41.52 mm, 32.19 mm], [49.14 mm, 32.19 mm], [49.14 mm, 39.81 mm]]) }
+  windows = cut(window_plan, depth: 1.5 mm, draft: 27 deg)
+  // Seats for the OFF and ON tags
+  sketch flag_plan on xy(28 mm) { outline = rect(6.2 mm, 16.8 mm, center: [17.9 mm, 37 mm], corner: 0.8 mm) + rect(6.2 mm, 16.8 mm, center: [35.1 mm, 37 mm], corner: 0.8 mm) }
+  flag_seat = cut(flag_plan, depth: 0.5 mm)
+
+  // The board hangs from these two, and the case's two screws bite into them
+  sketch hanger_plan on xy(seam + 0.2 mm) { outline = circle(d: 7 mm, center: [8.5 mm, 36 mm]) + circle(d: 7 mm, center: [82.16 mm, 36 mm]) }
+  hangers = extrude(hanger_plan, 4.34 mm, down: true)
+  sketch hanger_pilot_plan on xy(27.5 mm) { outline = circle(d: 2.6 mm, center: [8.5 mm, 36 mm]) + circle(d: 2.6 mm, center: [82.16 mm, 36 mm]) }
+  hanger_pilots = cut(hanger_pilot_plan, depth: 6.6 mm)
+  // The switch's flange sits in this pocket, which holds it in line, also while it's soldered with the lid on.
+  // The board keeps it from dropping out
+  sketch flange_plan on xy(27.52 mm) { outline = rect(19.3 mm, 6.1 mm, center: [26.51 mm, 42.35 mm]) }
+  flange_pocket = cut(flange_plan, depth: 3 mm)
+  // Its knob comes up through here, into the shutter
+  sketch knob_plan on xy(28 mm) { outline = rect(6.5 mm, 3.4 mm, center: [26.51 mm, 42.35 mm]) }
+  knob_hole = cut(knob_plan, depth: 2 mm)
+  // Walls along the switch steady its body
+  sketch switch_wall_plan on xy(seam) { outline = rect(11 mm, 1.2 mm, center: [26.51 mm, 38.7 mm]) + rect(11 mm, 1.2 mm, center: [26.51 mm, 46 mm]) }
+  switch_walls = extrude(switch_wall_plan, 3.4 mm, down: true)
+  // A wall round the four sensors, down to just above the board
+  sketch sensor_wall_plan on xy(seam) { outline = rect(16.2 mm, 14.7 mm, center: [45.33 mm, 36.15 mm]) - rect(13.9 mm, 12.8 mm, center: [45.33 mm, 36 mm]) }
+  sensor_wall = extrude(sensor_wall_plan, 4 mm, down: true)
+  // Extra height over the two capacitors
+  sketch relief_plan on xy(28.2 mm) { outline = rect(15.5 mm, 9.6 mm, center: [16.25 mm, 55.9 mm]) }
+  capacitor_relief = cut(relief_plan, depth: 1.7 mm)
+  // Ribs that locate the lid in the body
+  sketch rib_plan on xy(seam) { outline = rect(60 mm, 1.5 mm, center: [48 mm, 60.8 mm]) + rect(1.6 mm, 4 mm, center: [3.5 mm, 21 mm]) + rect(1.6 mm, 6 mm, center: [3.5 mm, 51.5 mm]) }
+  ribs = extrude(rib_plan, 2 mm, down: true)
+
+  // Pockets for the label colors
+  sketch stripe_plan on xy(30.2 mm) { outline = polygon([[36.10 mm, 58.22 mm], [50.98 mm, 58.22 mm], [51.48 mm, 60.61 mm], [36.60 mm, 60.61 mm]]) + polygon([[30.61 mm, 58.22 mm], [35.45 mm, 58.22 mm], [35.95 mm, 60.61 mm], [31.12 mm, 60.61 mm]]) + polygon([[26.61 mm, 58.22 mm], [29.78 mm, 58.22 mm], [30.28 mm, 60.61 mm], [27.12 mm, 60.61 mm]]) + polygon([[23.27 mm, 58.22 mm], [25.50 mm, 58.22 mm], [26.00 mm, 60.61 mm], [23.77 mm, 60.61 mm]]) + polygon([[20.20 mm, 58.22 mm], [21.78 mm, 58.22 mm], [22.28 mm, 60.61 mm], [20.70 mm, 60.61 mm]]) + polygon([[17.22 mm, 58.22 mm], [18.34 mm, 58.22 mm], [18.84 mm, 60.61 mm], [17.72 mm, 60.61 mm]]) + polygon([[14.11 mm, 58.22 mm], [14.90 mm, 58.22 mm], [15.40 mm, 60.61 mm], [14.61 mm, 60.61 mm]]) + polygon([[10.76 mm, 58.22 mm], [11.32 mm, 58.22 mm], [11.82 mm, 60.61 mm], [11.26 mm, 60.61 mm]]) + polygon([[57.9 mm, 43.0 mm], [59.00 mm, 43.0 mm], [59.46 mm, 45.60 mm], [58.36 mm, 45.60 mm]]) + polygon([[38.80 mm, 55.60 mm], [50.42 mm, 55.60 mm], [50.83 mm, 57.53 mm], [39.21 mm, 57.53 mm]]) + polygon([[33.31 mm, 55.60 mm], [38.15 mm, 55.60 mm], [38.55 mm, 57.53 mm], [33.72 mm, 57.53 mm]]) + polygon([[29.31 mm, 55.60 mm], [32.47 mm, 55.60 mm], [32.88 mm, 57.53 mm], [29.72 mm, 57.53 mm]]) + polygon([[25.96 mm, 55.60 mm], [28.19 mm, 55.60 mm], [28.60 mm, 57.53 mm], [26.37 mm, 57.53 mm]]) + polygon([[22.89 mm, 55.60 mm], [24.47 mm, 55.60 mm], [24.88 mm, 57.53 mm], [23.30 mm, 57.53 mm]]) + polygon([[19.92 mm, 55.60 mm], [21.03 mm, 55.60 mm], [21.44 mm, 57.53 mm], [20.33 mm, 57.53 mm]]) + polygon([[16.80 mm, 55.60 mm], [17.59 mm, 55.60 mm], [18.00 mm, 57.53 mm], [17.21 mm, 57.53 mm]]) + polygon([[13.45 mm, 55.60 mm], [14.01 mm, 55.60 mm], [14.42 mm, 57.53 mm], [13.86 mm, 57.53 mm]]) + polygon([[57.9 mm, 33.9 mm], [59.00 mm, 33.9 mm], [59.46 mm, 36.50 mm], [58.36 mm, 36.50 mm]]) + polygon([[32.74 mm, 53.37 mm], [49.95 mm, 53.37 mm], [50.27 mm, 54.91 mm], [33.07 mm, 54.91 mm]]) + polygon([[27.26 mm, 53.37 mm], [32.09 mm, 53.37 mm], [32.42 mm, 54.91 mm], [27.58 mm, 54.91 mm]]) + polygon([[23.26 mm, 53.37 mm], [26.42 mm, 53.37 mm], [26.74 mm, 54.91 mm], [23.58 mm, 54.91 mm]]) + polygon([[19.91 mm, 53.37 mm], [22.14 mm, 53.37 mm], [22.47 mm, 54.91 mm], [20.23 mm, 54.91 mm]]) + polygon([[16.84 mm, 53.37 mm], [18.42 mm, 53.37 mm], [18.75 mm, 54.91 mm], [17.16 mm, 54.91 mm]]) + polygon([[13.86 mm, 53.37 mm], [14.98 mm, 53.37 mm], [15.30 mm, 54.91 mm], [14.19 mm, 54.91 mm]]) + polygon([[10.75 mm, 53.37 mm], [11.54 mm, 53.37 mm], [11.86 mm, 54.91 mm], [11.07 mm, 54.91 mm]]) + polygon([[7.40 mm, 53.37 mm], [7.96 mm, 53.37 mm], [8.28 mm, 54.91 mm], [7.73 mm, 54.91 mm]]) + polygon([[71.6 mm, 33.9 mm], [72.70 mm, 33.9 mm], [73.16 mm, 36.50 mm], [72.06 mm, 36.50 mm]]) }
+  stripe_pocket = cut(stripe_plan, depth: 0.6 mm)
+  sketch name_plan on xy(30.2 mm) {
+    words = import("lid_name.svg")
+    stripe = polygon([[36.55 mm, 51.60 mm], [49.57 mm, 51.60 mm], [49.80 mm, 52.68 mm], [36.78 mm, 52.68 mm]]) + polygon([[31.06 mm, 51.60 mm], [35.90 mm, 51.60 mm], [36.13 mm, 52.68 mm], [31.29 mm, 52.68 mm]]) + polygon([[27.06 mm, 51.60 mm], [30.22 mm, 51.60 mm], [30.45 mm, 52.68 mm], [27.29 mm, 52.68 mm]]) + polygon([[23.71 mm, 51.60 mm], [25.94 mm, 51.60 mm], [26.18 mm, 52.68 mm], [23.94 mm, 52.68 mm]]) + polygon([[20.64 mm, 51.60 mm], [22.22 mm, 51.60 mm], [22.46 mm, 52.68 mm], [20.88 mm, 52.68 mm]]) + polygon([[17.67 mm, 51.60 mm], [18.78 mm, 51.60 mm], [19.02 mm, 52.68 mm], [17.90 mm, 52.68 mm]]) + polygon([[14.55 mm, 51.60 mm], [15.34 mm, 51.60 mm], [15.57 mm, 52.68 mm], [14.78 mm, 52.68 mm]]) + polygon([[11.20 mm, 51.60 mm], [11.76 mm, 51.60 mm], [11.99 mm, 52.68 mm], [11.44 mm, 52.68 mm]]) + polygon([[71.6 mm, 43.0 mm], [72.70 mm, 43.0 mm], [73.16 mm, 45.60 mm], [72.06 mm, 45.60 mm]])
+    ch1 = import("lid_ch1.svg")
+    ch2 = import("lid_ch2.svg")
+    ch3 = import("lid_ch3.svg")
+    outline = words + stripe + ch1 + ch2 + ch3
+  }
+  name_pocket = cut(name_plan, depth: 0.6 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(slab.top, at: [0, 0])
+}

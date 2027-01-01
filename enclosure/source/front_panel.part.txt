@@ -1,0 +1,31 @@
+partdown 3
+part "Label plate" {
+  material "PLA"
+  made by print(walls: 3, infill: 100, multicolor: true, piece: "panel")
+  or made by print(process: "MJF"), material "PA12"
+  color "#0a0a0b"
+  param thick = 1.6 mm "Thickness"
+  // Lies on the board, under the lid's rim. Prints face down, so the lettering comes out crisp
+  sketch plan on xy(24.12 mm) { outline = rect(78.7 mm, 17.8 mm, center: [44.08 mm, 16.7 mm]) - rect(3.1 mm, 4.4 mm, center: [4.73 mm, 16 mm]) - rect(3.1 mm, 4.4 mm, center: [83.43 mm, 16 mm]) }
+  sheet = extrude(plan, thick)
+  front_edge = chamfer(edges(sheet.top, sheet.front), 0.5 mm)
+  // The test points stand up through these, and the snug holes steady them
+  sketch hole_plan on sheet.top { outline = repeat(circle(d: 3.5 mm), at: [[12.31 mm, 22.03 mm], [25.01 mm, 22.03 mm], [37.71 mm, 22.03 mm], [50.41 mm, 22.03 mm], [63.11 mm, 22.03 mm], [75.81 mm, 22.03 mm]]) }
+  post_holes = cut(hole_plan)
+  // Small feet hold it above the spread legs of the test points
+  sketch foot_plan on xy(24.12 mm) { outline = repeat(rect(1.4 mm, 1.4 mm), at: [[6.4 mm, 23.3 mm], [18.66 mm, 23.3 mm], [31.36 mm, 23.3 mm], [44.06 mm, 23.3 mm], [56.76 mm, 23.3 mm], [69.46 mm, 23.3 mm], [81.9 mm, 23.3 mm]]) }
+  feet = extrude(foot_plan, 1.56 mm, down: true)
+  sketch text_plan on xy(25.72 mm) {
+    words = move(import("panel_text.svg"), by: [-1.27 mm, 0 mm])
+    rule = rect(9.6 mm, 0.7 mm, center: [63.11 mm, 15.4 mm])
+    ch1 = move(import("panel_ch1.svg"), by: [-1.27 mm, 0 mm])
+    ch2 = move(import("panel_ch2.svg"), by: [-1.27 mm, 0 mm])
+    ch3 = move(import("panel_ch3.svg"), by: [-1.27 mm, 0 mm])
+    outline = words + rule + ch1 + ch2 + ch3
+  }
+  text_pocket = cut(text_plan, depth: 0.6 mm)
+  sketch rule_plan on xy(25.72 mm) { outline = rect(9.6 mm, 0.7 mm, center: [25.01 mm, 15.4 mm]) + rect(9.6 mm, 0.7 mm, center: [37.71 mm, 15.4 mm]) + rect(9.6 mm, 0.7 mm, center: [50.41 mm, 15.4 mm]) }
+  rule_pocket = cut(rule_plan, depth: 0.6 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(sheet.top, at: [0, 0])
+}

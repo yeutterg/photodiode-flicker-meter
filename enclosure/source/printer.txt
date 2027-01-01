@@ -1,0 +1,1 @@
+{"name":"Creality K2","bed":["260 mm","260 mm","260 mm"]}

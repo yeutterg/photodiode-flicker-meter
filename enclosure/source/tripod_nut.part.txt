@@ -1,0 +1,10 @@
+partdown 3
+part "Tripod nut" {
+  material "304 stainless"
+  bought
+  designation "1/4-20 hex nut"
+  color "#b9bdc2"
+  sketch plan on xy { outline = turn(ngon(6, across: 11.1 mm), 30 deg) - circle(d: 5.4 mm) }
+  nut = extrude(plan, 5.6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

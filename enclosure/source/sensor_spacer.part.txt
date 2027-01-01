@@ -1,0 +1,13 @@
+partdown 3
+part "Sensor spacer" {
+  material "PLA"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "MJF"), material "PA12"
+  color "#0a0a0b"
+  param thick = 1.2 mm "Thickness"
+  // Slips under the four sensors before they're soldered, so they all stand level and close to their openings
+  sketch plan on xy(22.46 mm) { outline = rect(3.8 mm, 11.6 mm, center: [41.52 mm, 36 mm]) + rect(3.8 mm, 11.6 mm, center: [49.14 mm, 36 mm]) + rect(6 mm, 3 mm, center: [45.33 mm, 36 mm]) }
+  spacer = extrude(plan, thick)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(spacer.bottom, at: [0, 0])
+}

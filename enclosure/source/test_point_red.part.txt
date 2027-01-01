@@ -1,0 +1,21 @@
+partdown 3
+part "Channel test point" {
+  material "PA6"
+  bought
+  designation "Keystone 5010"
+  mass 0.1 g
+  color "#d8383a"
+  // From Keystone's drawing: a 3.2 mm bead, 3 mm tall, and a loop that stands 8.1 mm above the bead's foot
+  sketch bead_plan on xy { outline = circle(d: 3.2 mm) }
+  bead = extrude(bead_plan, 3 mm)
+  // The loop faces the front, so a probe's hook goes straight in
+  frame face = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch loop_plan on face { outline = slot(from: [0, 2.9 mm], to: [0, 6.82 mm], width: 2.56 mm) - slot(from: [0, 2 mm], to: [0, 6.82 mm], width: 1.8 mm) - rect(6 mm, 3 mm, center: [0, 1.4 mm]) }
+  loop = extrude(loop_plan, 0.81 mm, both: true)
+  color loop "#c8ccd0"
+  // Its two legs are spread by hand, one into each of two neighboring holes, and trimmed under the board
+  sketch leg_plan on face { outline = polygon([[-0.15 mm, 0.05 mm], [-0.55 mm, 0.05 mm], [-1.46 mm, -0.6 mm], [-1.46 mm, -3.06 mm], [-1.08 mm, -3.06 mm], [-1.08 mm, -0.8 mm]]) + polygon([[0.15 mm, 0.05 mm], [1.08 mm, -0.8 mm], [1.08 mm, -3.06 mm], [1.46 mm, -3.06 mm], [1.46 mm, -0.6 mm], [0.55 mm, 0.05 mm]]) }
+  legs = extrude(leg_plan, 0.81 mm, both: true)
+  color legs "#c8ccd0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

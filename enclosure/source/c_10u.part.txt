@@ -1,0 +1,22 @@
+partdown 3
+part "10 µF capacitor" {
+  material "PA6"
+  bought
+  designation "10 µF, 25 V radial electrolytic, 5 mm across, up to 11 mm tall"
+  mass 0.4 g
+  color "#2f5fa8"
+  // Lies on its side under the lid, with its legs bent down. Its + leg goes in the + rail, its striped side in the - rail
+  frame end = place(origin: [-1.5 mm, 1.27 mm, 2.53 mm], z: [-1, 0, 0], x: [0, 0, 1])
+  sketch can_plan on end { outline = circle(d: 5 mm) }
+  can = extrude(can_plan, 11 mm)
+  sketch stripe_plan on xy(2.53 mm) { outline = rect(10 mm, 0.4 mm, center: [-7 mm, 3.62 mm]) }
+  stripe = extrude(stripe_plan, 1.6 mm, both: true)
+  color stripe "#e6e8ea"
+  sketch lead_plan on xy(2.28 mm) { outline = rect(2 mm, 0.5 mm, center: [-0.75 mm, 0.1 mm]) + rect(2 mm, 0.5 mm, center: [-0.75 mm, 2.44 mm]) }
+  leads = extrude(lead_plan, 0.5 mm)
+  color leads "#c8ccd0"
+  sketch leg_plan on xy(2.78 mm) { outline = rect(0.5 mm, 0.5 mm) + rect(0.5 mm, 0.5 mm, center: [0, 2.54 mm]) }
+  legs = extrude(leg_plan, 5.2 mm, down: true)
+  color legs "#c8ccd0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

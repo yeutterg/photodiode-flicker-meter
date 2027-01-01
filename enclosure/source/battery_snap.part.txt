@@ -1,0 +1,14 @@
+partdown 3
+part "Battery snap" {
+  material "PVC" (density: 1350 kg/m3)
+  bought
+  designation "Keystone 233"
+  mass 4 g
+  color "#2a2c30"
+  // Base from Keystone's catalog, 1.125 x 0.53 inch. Its 8 mm depth isn't given there, so that's an estimate
+  sketch plan on yz(63.5 mm) { outline = rect(28.6 mm, 13.5 mm, center: [31.8 mm, 10.28 mm], corner: 6.7 mm) - circle(d: 6.2 mm, center: [39.7 mm, 10.28 mm]) - circle(d: 9.4 mm, center: [27 mm, 10.28 mm]) }
+  sides = extrude(plan, 3 mm)
+  sketch cap_plan on yz(66.45 mm) { outline = rect(28.6 mm, 13.5 mm, center: [31.8 mm, 10.28 mm], corner: 6.7 mm) }
+  cap = extrude(cap_plan, 5.05 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
